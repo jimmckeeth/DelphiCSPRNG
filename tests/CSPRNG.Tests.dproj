@@ -4,10 +4,10 @@
         <AppType>Console</AppType>
         <Config Condition="'$(Config)'==''">Debug</Config>
         <FrameworkType>None</FrameworkType>
-        <MainSource>Holon.CSRNG.Tests.dpr</MainSource>
+        <MainSource>Holon.CSPRNG.Tests.dpr</MainSource>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
         <ProjectGuid>{7D0CB541-0803-4C81-969D-19AF88443577}</ProjectGuid>
-        <ProjectName Condition="'$(ProjectName)'==''">Holon.CSRNG.Tests</ProjectName>
+        <ProjectName Condition="'$(ProjectName)'==''">Holon.CSPRNG.Tests</ProjectName>
         <ProjectVersion>20.2</ProjectVersion>
         <TargetedPlatforms>4227</TargetedPlatforms>
     </PropertyGroup>
@@ -53,11 +53,11 @@
         <DCC_UnitSearchPath>$(DUnitX);$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <Icns_MainIcns>$(BDS)\bin\delphi_PROJECTICNS.icns</Icns_MainIcns>
         <Icon_MainIcon>$(BDS)\bin\delphi_PROJECTICON.ico</Icon_MainIcon>
-        <!-- Enables Holon.CSRNG.Provider.Base's optional use of Holon.SecureMemory to
-             wipe its intermediate buffers - see HOLON_CSRNG_USE_SECUREMEMORY in
-             src/Holon.CSRNG.Provider.Base.pas. Off by default for third-party
-             consumers of Holon.CSRNG alone; on here so the test suite exercises it. -->
-        <DCC_Define>HOLON_CSRNG_USE_SECUREMEMORY;$(DCC_Define)</DCC_Define>
+        <!-- Enables Holon.CSPRNG.Provider.Base's optional use of Holon.SecureMemory to
+             wipe its intermediate buffers - see HOLON_CSPRNG_USE_SECUREMEMORY in
+             src/Holon.CSPRNG.Provider.Base.pas. Off by default for third-party
+             consumers of Holon.CSPRNG alone; on here so the test suite exercises it. -->
+        <DCC_Define>HOLON_CSPRNG_USE_SECUREMEMORY;$(DCC_Define)</DCC_Define>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_OSX64)'!=''">
         <BT_BuildType>Debug</BT_BuildType>
@@ -102,17 +102,17 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="Holon.CSRNG.Tests.Providers.pas"/>
+        <DCCReference Include="Holon.CSPRNG.Tests.Providers.pas"/>
         <DCCReference Include="Holon.SecureMemory.Tests.pas"/>
         <DCCReference Include="Holon.ValidateRNG.Tests.pas"/>
         <DCCReference Include="..\src\Holon.ValidateRNG.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Interfaces.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Base.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Windows.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Posix.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Linux.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Apple.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Interfaces.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Base.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Windows.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Posix.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Linux.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Apple.pas"/>
         <DCCReference Include="..\src\Holon.SecureMemory.pas"/>
         <DCCReference Include="..\src\Holon.SecureMemory.Platform.pas"/>
         <BuildConfiguration Include="Base">
@@ -133,7 +133,7 @@
         <BorlandProject>
             <Delphi.Personality>
                 <Source>
-                    <Source Name="MainSource">Holon.CSRNG.Tests.dpr</Source>
+                    <Source Name="MainSource">Holon.CSPRNG.Tests.dpr</Source>
                 </Source>
                 <Excluded_Packages/>
             </Delphi.Personality>

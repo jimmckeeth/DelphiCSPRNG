@@ -1,12 +1,12 @@
-unit Holon.CSRNG.Tests.Providers;
+unit Holon.CSPRNG.Tests.Providers;
 
 interface
 
 uses
   SysUtils,
   DUnitX.TestFramework,
-  Holon.CSRNG,
-  Holon.CSRNG.Interfaces;
+  Holon.CSPRNG,
+  Holon.CSPRNG.Interfaces;
 
 type
 
@@ -102,7 +102,7 @@ uses
   System.NetEncoding,
   System.Generics.Collections,
   System.Classes,
-  Holon.CSRNG.Provider.Base;
+  Holon.CSPRNG.Provider.Base;
 
 { TCSPRNGProviderTests }
 

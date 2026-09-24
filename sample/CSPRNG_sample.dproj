@@ -4,7 +4,7 @@
         <AppType>Console</AppType>
         <Config Condition="'$(Config)'==''">Debug</Config>
         <FrameworkType>None</FrameworkType>
-        <MainSource>Holon.CSRNG_sample.dpr</MainSource>
+        <MainSource>Holon.CSPRNG_sample.dpr</MainSource>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
         <ProjectGuid>{7F7C03D2-1B62-4C4B-8FA9-C2EEB044296C}</ProjectGuid>
         <ProjectName Condition="'$(ProjectName)'==''">CSPRNG_sample</ProjectName>
@@ -55,12 +55,12 @@
         <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
         <DCC_ExeOutput>.\$(Platform)\$(Config)</DCC_ExeOutput>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
-        <!-- Enables Holon.CSRNG.Provider.Base's optional use of Holon.SecureMemory to
-             wipe its intermediate buffers - see HOLON_CSRNG_USE_SECUREMEMORY in
-             src/Holon.CSRNG.Provider.Base.pas. Off by default for third-party
-             consumers of Holon.CSRNG alone; on here since the sample also
+        <!-- Enables Holon.CSPRNG.Provider.Base's optional use of Holon.SecureMemory to
+             wipe its intermediate buffers - see HOLON_CSPRNG_USE_SECUREMEMORY in
+             src/Holon.CSPRNG.Provider.Base.pas. Off by default for third-party
+             consumers of Holon.CSPRNG alone; on here since the sample also
              demonstrates Holon.SecureMemory directly. -->
-        <DCC_Define>HOLON_CSRNG_USE_SECUREMEMORY;$(DCC_Define)</DCC_Define>
+        <DCC_Define>HOLON_CSPRNG_USE_SECUREMEMORY;$(DCC_Define)</DCC_Define>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Android64)'!=''">
         <BT_BuildType>Debug</BT_BuildType>
@@ -112,13 +112,13 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="..\src\Holon.CSRNG.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Windows.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Interfaces.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Base.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Posix.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Linux.pas"/>
-        <DCCReference Include="..\src\Holon.CSRNG.Provider.Apple.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Windows.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Interfaces.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Base.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Posix.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Linux.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Provider.Apple.pas"/>
         <DCCReference Include="..\src\Holon.SecureMemory.pas"/>
         <DCCReference Include="..\src\Holon.SecureMemory.Platform.pas"/>
         <DCCReference Include="..\src\Holon.ValidateRNG.pas"/>
@@ -140,7 +140,7 @@
         <BorlandProject>
             <Delphi.Personality>
                 <Source>
-                    <Source Name="MainSource">Holon.CSRNG_sample.dpr</Source>
+                    <Source Name="MainSource">Holon.CSPRNG_sample.dpr</Source>
                 </Source>
             </Delphi.Personality>
             <Platforms>

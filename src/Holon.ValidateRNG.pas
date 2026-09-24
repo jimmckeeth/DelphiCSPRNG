@@ -33,7 +33,7 @@ interface
 uses
   System.SysUtils,
   System.Math,
-  Holon.CSRNG.Interfaces;
+  Holon.CSPRNG.Interfaces;
 
 type
   /// <summary>
@@ -153,7 +153,7 @@ type
 
     /// <summary>
     /// Draws Ceil(BitCount / 8) bytes from AProvider and runs the same suite as
-    /// the TBytes overload - reuses Holon.CSRNG's existing entropy path rather
+    /// the TBytes overload - reuses Holon.CSPRNG's existing entropy path rather
     /// than introducing a second one.
     /// </summary>
     class function RunSuite(const AProvider: ICSPRNGProvider; BitCount: Integer;

@@ -5,8 +5,8 @@ interface
 uses
   SysUtils,
   DUnitX.TestFramework,
-  Holon.CSRNG,
-  Holon.CSRNG.Interfaces,
+  Holon.CSPRNG,
+  Holon.CSPRNG.Interfaces,
   Holon.SecureMemory,
   Holon.SecureMemory.Platform;
 

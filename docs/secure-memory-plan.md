@@ -62,7 +62,7 @@ private
   class operator Assign(var Dest: TSecureBytes; const [ref] Src: TSecureBytes); // deep copy into a new secure block
 public
   class function Allocate(ASize: NativeInt): TSecureBytes; static;
-  class function FromProvider(const AProvider: Holon.CSRNG.ICSPRNGProvider; ASize: NativeInt): TSecureBytes; static;
+  class function FromProvider(const AProvider: Holon.CSPRNG.ICSPRNGProvider; ASize: NativeInt): TSecureBytes; static;
   function Access: TSecureAccess;   // scoped unseal
   procedure Wipe;
   property Size: NativeInt read FSize;
@@ -72,7 +72,7 @@ end;
 Scoped accessor — a second CMR that unseals on construction and re-seals on scope exit:
 
 ```pascal
-var Key := TSecureBytes.FromProvider(Holon.CSRNG.GetCSPRNGProvider, 32);
+var Key := TSecureBytes.FromProvider(Holon.CSPRNG.GetCSPRNGProvider, 32);
 begin
   var A := Key.Access;          // pages -> READWRITE
   Move(A.Data^, Target^, Key.Size);
@@ -86,7 +86,7 @@ end;                            // pages -> PROT_NONE; Key wiped+freed at its ow
 ### Phase 1 — Foundation (highest value, lowest risk)
 
 - `SecureZeroBytes` that cannot be optimised away. Delphi's Win32 backend rarely elides dead stores, but the Linux/macOS/iOS targets are LLVM-backed and will. Defeat it by writing through a `volatile`-style indirection the optimiser can't prove dead, and keep the routine in its own unit so it isn't inlined into a provably-dead context. **Verify by inspecting generated code on Linux64, not by assuming.**
-- Wipe the library's own intermediates: the `RandomBytes` locals in `GetUInt32` / `GetInt32` / `GetInt64` / `GetUInt64` / `GetFloat`, and the `Bytes` local in `GetBase64` (`src/Holon.CSRNG.Provider.Base.pas`).
+- Wipe the library's own intermediates: the `RandomBytes` locals in `GetUInt32` / `GetInt32` / `GetInt64` / `GetUInt64` / `GetFloat`, and the `Bytes` local in `GetBase64` (`src/Holon.CSPRNG.Provider.Base.pas`).
 - Document that `GetBase64` returns a `String`, which is COW/refcounted and therefore *cannot* be wiped — callers wanting a wipeable token should use `GetBytes` + `TSecureBytes`.
 
 ### Phase 2 — Secure allocation (the libsodium core)
@@ -106,12 +106,12 @@ end;                            // pages -> PROT_NONE; Key wiped+freed at its ow
 
 - `src/Holon.SecureMemory.pas` — new; `TSecureBytes`, `TSecureAccess`, `SecureZeroBytes`
 - `src/Holon.SecureMemory.Platform.pas` — new; `{$IFDEF MSWINDOWS}` / `{$IFDEF POSIX}` primitives
-- `src/Holon.CSRNG.Provider.Base.pas` — wipe intermediates (Phase 1)
-- `src/Holon.CSRNG.Interfaces.pas` — reuse existing `ECSPRNGError`; add `ESecureMemoryError` descendant
+- `src/Holon.CSPRNG.Provider.Base.pas` — wipe intermediates (Phase 1)
+- `src/Holon.CSPRNG.Interfaces.pas` — reuse existing `ECSPRNGError`; add `ESecureMemoryError` descendant
 - `tests/CSPRNG.Tests.SecureMemory.pas` — new fixture
-- `tests/CSPRNG.Tests.dpr` / `.dproj`, `sample/CSPRNG_sample.dpr` / `.dproj` — register new units (same edit pattern used when `Holon.CSRNG.Provider.Linux.pas` was added)
+- `tests/CSPRNG.Tests.dpr` / `.dproj`, `sample/CSPRNG_sample.dpr` / `.dproj` — register new units (same edit pattern used when `Holon.CSPRNG.Provider.Linux.pas` was added)
 
-Reuse `Holon.CSRNG.ICSPRNGProvider` / `Holon.CSRNG.GetCSPRNGProvider` for all key and mask generation — do not introduce a second entropy path.
+Reuse `Holon.CSPRNG.ICSPRNGProvider` / `Holon.CSPRNG.GetCSPRNGProvider` for all key and mask generation — do not introduce a second entropy path.
 
 ## Verification
 
@@ -145,11 +145,11 @@ Guard-page traps and the non-elidable-zeroing guarantee **cannot be asserted por
 
 What actually shipped, on the `securememory` branch, differs from the plan above in a few places - noted here rather than silently left inconsistent:
 
-- **`ESecureMemoryError`** is defined in `src/Holon.SecureMemory.pas` itself, as `class(ECSPRNGError)`, rather than by editing `Holon.CSRNG.Interfaces.pas`. Same inheritance relationship the plan called for ("reuse existing `ECSPRNGError`"); it just didn't require touching the CSRNG unit, since `Holon.SecureMemory.pas` already imports `Holon.CSRNG.Interfaces` for `ICSPRNGProvider`.
-- **Layout matches the plan's diagram exactly**: guard page (`PROT_NONE`) / padding / 8-byte canary / user data flush against the trailing guard page / guard page (`PROT_NONE`). The canary is generated per-allocation from `Holon.CSRNG.GetCSPRNGProvider`, independently of whichever provider a `FromProvider` caller supplied for the payload itself.
+- **`ESecureMemoryError`** is defined in `src/Holon.SecureMemory.pas` itself, as `class(ECSPRNGError)`, rather than by editing `Holon.CSPRNG.Interfaces.pas`. Same inheritance relationship the plan called for ("reuse existing `ECSPRNGError`"); it just didn't require touching the CSPRNG unit, since `Holon.SecureMemory.pas` already imports `Holon.CSPRNG.Interfaces` for `ICSPRNGProvider`.
+- **Layout matches the plan's diagram exactly**: guard page (`PROT_NONE`) / padding / 8-byte canary / user data flush against the trailing guard page / guard page (`PROT_NONE`). The canary is generated per-allocation from `Holon.CSPRNG.GetCSPRNGProvider`, independently of whichever provider a `FromProvider` caller supplied for the payload itself.
 - **`TSecureBytes.Allocate`/`FromProvider`/`ReleaseBlock` are implemented as `out`-parameter procedures internally** (`DoAllocate(...; out Rec: TSecureBytes)`), not as functions returning `TSecureBytes` by value, and every internal field transfer is done one field at a time rather than via `:=`. This was load-bearing, not stylistic: `class operator Assign` fires on *any* `TSecureBytes := TSecureBytes` assignment, including ones the type's own methods would otherwise perform internally (e.g. `Result := AllocateInternal(...)`), which risks infinite recursion or accidental double-allocation if the internal construction path itself uses `:=`. Populating fields directly sidesteps the question entirely rather than depending on exact compiler codegen behavior for record return-value construction.
 - **`TSecureAccess` needed its own `class operator Assign`**, which the plan's sketch didn't include. `var A := Key.Access;` copies the function's return value into `A`; without a defined `Assign`, nothing would keep `FAccessDepth` on the originating `TSecureBytes` balanced across that copy. `Assign` treats copying a live `TSecureAccess` as taking out an additional, independently-expiring borrow (incrementing the owner's `FAccessDepth`), which stays correct regardless of the exact mechanics the compiler uses for the return-value copy.
 - **A real bug was caught by the test suite, not by review**: the first version of `class operator TSecureBytes.Assign` unsealed the *source*'s pages before the deep-copy `Move`, but not the freshly-allocated destination's pages (`DoAllocate` always returns sealed) — an immediate access-violation on `TestAssign_DeepCopy_Independent`, i.e. the guard-page mechanism catching a real bug in the code meant to respect it. Fixed by unsealing both sides before the copy.
 - **Phase 3 (keystream masking) was not implemented.** Guard pages + canary + swap-locking (Phases 1–2) are the load-bearing mechanism per the plan's own framing; masking was explicitly "defense-in-depth, not load-bearing," and the added complexity (a second guarded key allocation, re-keying on every reseal) wasn't judged worth it for a first pass. Tracked here as the actual remaining follow-up, not silently dropped.
 - **Verification actually performed**: full DUnitX suite (50 tests total, including the new `TSecureMemoryTests` fixture) passes on Win32. The Linux64 build compiles and links cleanly against the real Ubuntu 26.04 SDK/libc (`mmap`/`mprotect`/`mlock`/`munlock`/`madvise`/`getpagesize` all resolve). The non-elidable-zeroing claim was verified concretely, not assumed: `llvm-objdump` (bundled with Delphi 37.0, at `bin64\llvm-objdump.exe`) against the Release Linux64 build of `Holon.SecureMemory.o` shows `SecureZeroBytes` loading the `DoZero` function pointer from memory (`movq (%rip), %rax`) and calling through it (`callq *(%rax)`) rather than inlining or eliding the `FillChar`. What was **not** verified: actually running the Linux64 binary (no WSL/Linux host was available in the build environment - the build script only compiles/links) and deliberately triggering a guard-page fault under SEH on Windows (covered instead by the two canary-corruption tests, which exercise the "detected corruption" path without needing to catch a hardware exception from within DUnitX). Both remain open manual checks, consistent with how the plan itself flagged them as non-automatable.
-- **The sample app** (`sample/Holon.CSRNG_sample.dpr`) now demonstrates `TSecureBytes.FromProvider` generating and printing a 32-byte key and reporting whether `mlock`/`VirtualLock` succeeded, serving as an additional real, compiled-and-run smoke test beyond the unit tests.
+- **The sample app** (`sample/Holon.CSPRNG_sample.dpr`) now demonstrates `TSecureBytes.FromProvider` generating and printing a 32-byte key and reporting whether `mlock`/`VirtualLock` succeeded, serving as an additional real, compiled-and-run smoke test beyond the unit tests.

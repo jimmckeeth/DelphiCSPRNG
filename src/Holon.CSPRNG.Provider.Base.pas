@@ -1,9 +1,9 @@
-unit Holon.CSRNG.Provider.Base;
+unit Holon.CSPRNG.Provider.Base;
 
 interface
 
 uses
-  System.SysUtils, Holon.CSRNG.Interfaces,
+  System.SysUtils, Holon.CSPRNG.Interfaces,
   System.NetEncoding;
 
 type
@@ -114,21 +114,21 @@ type
 
 implementation
 
-{$IFDEF HOLON_CSRNG_USE_SECUREMEMORY}
+{$IFDEF HOLON_CSPRNG_USE_SECUREMEMORY}
 uses
   Holon.SecureMemory; // for SecureZeroBytes, used by WipeIntermediate below
 {$ENDIF}
 
 // Wipes a TBytes intermediate immediately before it's discarded (e.g. the random
-// bytes GetUInt32/GetBase64 draw internally), but only when HOLON_CSRNG_USE_SECUREMEMORY
-// is defined - off by default, so Holon.CSRNG has no dependency on Holon.SecureMemory
+// bytes GetUInt32/GetBase64 draw internally), but only when HOLON_CSPRNG_USE_SECUREMEMORY
+// is defined - off by default, so Holon.CSPRNG has no dependency on Holon.SecureMemory
 // (a separate, optional unit) unless a consumer explicitly opts in, e.g. by adding
-// HOLON_CSRNG_USE_SECUREMEMORY to a project's DCC_Define. With the define off, this
+// HOLON_CSPRNG_USE_SECUREMEMORY to a project's DCC_Define. With the define off, this
 // is a no-op: the intermediate is simply left for the memory manager/GC to reclaim
 // as normal, same as before Holon.SecureMemory existed.
 procedure WipeIntermediate(const B: TBytes); inline;
 begin
-  {$IFDEF HOLON_CSRNG_USE_SECUREMEMORY}
+  {$IFDEF HOLON_CSPRNG_USE_SECUREMEMORY}
   if Length(B) > 0 then
     Holon.SecureMemory.SecureZeroBytes(@B[0], Length(B));
   {$ENDIF}

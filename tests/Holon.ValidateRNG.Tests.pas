@@ -16,8 +16,8 @@ interface
 uses
   SysUtils,
   DUnitX.TestFramework,
-  Holon.CSRNG,
-  Holon.CSRNG.Interfaces,
+  Holon.CSPRNG,
+  Holon.CSPRNG.Interfaces,
   Holon.ValidateRNG;
 
 type
@@ -71,7 +71,7 @@ type
     procedure TestApproximateEntropy_MZero_Raises;
 
     [Test]
-    procedure TestRunSuite_LiveCSRNG_AllResultsSane;
+    procedure TestRunSuite_LiveCSPRNG_AllResultsSane;
     [Test]
     procedure TestRunSuite_ProviderOverload_Works;
   end;
@@ -488,9 +488,9 @@ begin
     ERandomnessTestError);
 end;
 
-{ Live CSRNG integration }
+{ Live CSPRNG integration }
 
-procedure TValidateRNGTests.TestRunSuite_LiveCSRNG_AllResultsSane;
+procedure TValidateRNGTests.TestRunSuite_LiveCSPRNG_AllResultsSane;
 var
   Provider: ICSPRNGProvider;
   Data: TBytes;

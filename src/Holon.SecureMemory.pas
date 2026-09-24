@@ -37,8 +37,8 @@ interface
 
 uses
   System.SysUtils,
-  Holon.CSRNG,
-  Holon.CSRNG.Interfaces,
+  Holon.CSPRNG,
+  Holon.CSPRNG.Interfaces,
   Holon.SecureMemory.Platform;
 
 type
@@ -251,7 +251,7 @@ begin
        not Holon.SecureMemory.Platform.ProtectNone(GuardB, PageSz) then
       raise ESecureMemoryError.Create('Failed to seal guard pages');
 
-    Provider := Holon.CSRNG.GetCSPRNGProvider;
+    Provider := Holon.CSPRNG.GetCSPRNGProvider;
     CanaryBytes := Provider.GetBytes(CanarySize);
     try
       Move(CanaryBytes[0], CanaryPtr^, CanarySize);
