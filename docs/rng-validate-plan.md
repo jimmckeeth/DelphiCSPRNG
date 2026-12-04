@@ -40,7 +40,7 @@ In all three cases, the *classification/counting* logic was already correct (ver
 
 **Special-function accuracy** was additionally verified against exact known constants independent of any NIST-specific text: `Erfc(0)=1`, `Erfc(1)≈0.15729920705028513`, `Φ(0)=0.5`, `Igamc(1,x)=e^-x` (a closed-form identity used both as a direct check and as the closed form for the Rank test's own P-value).
 
-**Live-CSRNG integration** is covered by a smoke test that draws real bytes from `Holon.CSRNG.GetCSPRNGProvider`, runs the full 7-test suite, and asserts every result is either a valid P-value in `[0,1]` or a clearly-labeled skip (for tests whose minimum-length requirement the input doesn't meet). It deliberately does not assert `Passed=True` for every test - each test has a roughly 1% expected false-fail rate by design (α=0.01), so requiring universal pass on live random data would make the test suite flaky.
+**Live-CSPRNG integration** is covered by a smoke test that draws real bytes from `Holon.CSPRNG.GetCSPRNGProvider`, runs the full 7-test suite, and asserts every result is either a valid P-value in `[0,1]` or a clearly-labeled skip (for tests whose minimum-length requirement the input doesn't meet). It deliberately does not assert `Passed=True` for every test - each test has a roughly 1% expected false-fail rate by design (α=0.01), so requiring universal pass on live random data would make the test suite flaky.
 
 ## What's out of scope
 
@@ -52,8 +52,8 @@ In all three cases, the *classification/counting* logic was already correct (ver
 ## Files
 
 - `src/Holon.ValidateRNG.pas` - `ERandomnessTestError`, `TRandomnessTestResult`, `TCusumMode`, `TRandomnessTests` (the 7 test class functions plus `RunSuite`), and the shared special functions `Erfc`, `Phi`, `Igam`, `Igamc`.
-- `tests/Holon.ValidateRNG.Tests.pas` - special-function accuracy tests, one exact NIST-worked-example match per test, degenerate-sequence sanity checks (all-zeros/all-ones/alternating), minimum-length validation tests, and the live-CSRNG smoke test.
-- `tests/CSPRNG.Tests.dpr`/`.dproj`, `sample/Holon.CSRNG_sample.dpr`/`CSPRNG_sample.dproj` - register the new units (same pattern used when `Holon.SecureMemory` was added).
+- `tests/Holon.ValidateRNG.Tests.pas` - special-function accuracy tests, one exact NIST-worked-example match per test, degenerate-sequence sanity checks (all-zeros/all-ones/alternating), minimum-length validation tests, and the live-CSPRNG smoke test.
+- `tests/CSPRNG.Tests.dpr`/`.dproj`, `sample/Holon.CSPRNG_sample.dpr`/`CSPRNG_sample.dproj` - register the new units (same pattern used when `Holon.SecureMemory` was added).
 
 ## Verification
 
@@ -62,4 +62,4 @@ In all three cases, the *classification/counting* logic was already correct (ver
 & "C:\Users\jim\git\DelphiStandards\DelphiBuildDPROJ.ps1" -ProjectFile "tests/CSPRNG.Tests.dproj" -Config Debug -Platform Linux64 -DelphiVersion "37.0"
 ```
 
-Both platforms build clean. `tests/Win32/Debug/Holon.CSRNG.Tests.exe --exitbehavior:Continue` passes 71/71 (up from 50/50 before this change), including all 7 exact NIST worked-example matches. The Win32 sample (`sample/Win32/Debug/Holon.CSRNG_sample.exe`) demonstrates `TRandomnessTests.RunSuite` against live CSRNG output.
+Both platforms build clean. `tests/Win32/Debug/Holon.CSPRNG.Tests.exe --exitbehavior:Continue` passes 71/71 (up from 50/50 before this change), including all 7 exact NIST worked-example matches. The Win32 sample (`sample/Win32/Debug/Holon.CSPRNG_sample.exe`) demonstrates `TRandomnessTests.RunSuite` against live CSPRNG output.
