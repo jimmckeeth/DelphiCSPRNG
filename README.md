@@ -1,4 +1,4 @@
-# [DelphiCSPRNG](https://github.com/jimmckeeth/DelphiCSPRNG) <img align="left" style="float: left;" src="./docs/TCSPRNG.webp" alt="TCSPRNG" />
+# [DelphiCSPRNG](https://github.com/jimmckeeth/DelphiCSPRNG) <img align="left" style="float: left;" src="./docs/TCSPRNG.webp" alt="TCSPRNG" />
 _A cross-platform Cryptographically-Secure Pseudo-Random Number Generator for Delphi_
 
 Modern operating systems have a combination of True Random Number Generators (TRNG) and Cryptographically-Secure Random Number Generators. While traditional PRNGs have the potential to be faster I wanted a to make secure true random numbers easy to use. This library makes use of the platform secure random provider for each platform, with a common provider interface. I've only tested it on Win32, Win64, Android64, and Linux64. It is modular so you can just use the operating systems you want.
@@ -59,12 +59,14 @@ All of these methods raise `ECSPRNGError` (declared in `Holon.CSPRNG.Interfaces.
 
 `TCSPRNGProviderBase` (`Holon.CSPRNG.Provider.Base.pas`) implements every method in `ICSPRNGProvider` except `GetBytes`, which is `abstract`. Each platform unit only has to implement `GetBytes`; everything else — `GetUInt32`, `GetInt32`, `GetUInt64`, `GetInt64`, `GetFloat`, `GetBase64` — is built on top of it:
 
-- `GetUInt32` requests 4 random bytes, interprets them as a little-endian `UInt32` (`ToUInt32`), then reduces that into `[0, max]` with `value mod (max + 1)`.
-- `GetInt32` requests 4 random bytes the same way, then reduces into `[min, max]` with `min + (value mod (max - min + 1))`, so it can return negative numbers when `min` is negative (the default `min` is `Low(Int32)`).
+- `GetUInt32` requests 4 random bytes per draw, interprets them as a little-endian `UInt32`, and uses rejection sampling to produce an unbiased value in `[0, max]`.
+- `GetInt32` draws an unbiased offset with `GetUInt32(max - min)` and adds it to `min` using 64-bit arithmetic.
 - `GetUInt64` requests 8 random bytes, interprets them as a little-endian `UInt64` (`ToUInt64`), and uses rejection sampling (see below) to stay unbiased and in `[0, max]`.
-- `GetInt64` requests 8 random bytes the same way and reduces into `[min, max]` with `min + (value mod (max - min + 1))`, using unsigned wraparound arithmetic so it works correctly even when the range spans zero. The one exception is the full `Low(Int64)..High(Int64)` default range: the range size there is 2^64, which doesn't fit in a `UInt64`, so that case skips reduction entirely and returns the raw 8 bytes.
-- `GetFloat` requests 8 random bytes and divides the `UInt64` value by `High(UInt64)` to scale it into `[0, 1)`.
+- `GetInt64` flips the sign bit of each bound to map signed order into unsigned order, draws an unbiased offset with `GetUInt64`, then maps back. This handles the full signed range and ranges spanning zero without arithmetic overflow.
+- `GetFloat` requests 8 random bytes, takes the upper 53 bits, and scales by 2^-53 to produce a Double strictly in `[0, 1)`.
 - `GetBase64` requests `len` random bytes (this is a byte count, not the length of the resulting string) and Base64-encodes them.
+
+Every integer/float draw checks the returned byte count before conversion. A short or oversized result raises `ECSPRNGError` with the actual and expected lengths. POSIX stream errors are translated to `ECSPRNGError` with their original diagnostic messages.
 
 ## Platform providers / APIs used
 
@@ -87,10 +89,9 @@ All of these methods raise `ECSPRNGError` (declared in `Holon.CSPRNG.Interfaces.
 
 ## Assumptions and caveats
 
-- **Providers always return exactly the requested number of bytes, in one call.** The base class's integer/float helpers never check `Length()` on what `GetBytes` returns — a provider that raises on failure but otherwise returns a short read isn't handled.
-- **Byte order is little-endian throughout.** `ToUInt32`/`ToInt32`/`ToInt64`/`ToUInt64` explicitly assemble bytes in little-endian order, and `GetFloat` reuses `ToUInt64` rather than doing its own raw pointer cast, so the whole class is consistent. This only matters if Delphi ever targets a big-endian platform, which none of its current platforms are.
+- **Byte order is little-endian throughout.** `ToUInt32`/`ToInt32`/`ToInt64`/`ToUInt64` explicitly assemble bytes in little-endian order, and `GetFloat` reuses `ToUInt64` rather than doing its own raw pointer cast, so the whole class is consistent. This only matters if Delphi ever targets a big-endian platform, *which none of its current platforms are.*
 - **`GetInt32`/`GetInt64` take both a `min` and a `max`, and can return negative numbers.** `min` defaults to the type's most negative value (`Low(Int32)`/`Low(Int64)`), so a no-argument call draws from the full signed range; `min` must be less than or equal to `max`, or `ECSPRNGError` is raised.
-- **Range reduction uses `min + (value mod (max - min + 1))`** for `GetUInt32`/`GetInt32`/`GetInt64` (`GetUInt32` is just the `min = 0` case), which has the standard small modulo bias toward lower values whenever the range size doesn't evenly divide the sampled domain (2^32 or 2^64). `GetUInt64` instead uses rejection sampling (draws are retried whenever they'd fall in the leftover, non-uniform region at the top of the range), which is both unbiased and guaranteed to stay within `[0, max]`.
+- **All integer getters use rejection sampling** to avoid modulo bias for arbitrary ranges. Draws in the incomplete cycle at the top of the source domain are retried. Signed getters use the unsigned getters for their offsets; `GetInt64` flips the sign bit to map signed bounds into unsigned order without overflowing, including with overflow checks enabled. Single-value ranges return their sole value without requesting bytes.
 - **Windows**: assumes `bcrypt.dll` is present (which it has since *Windows Vista*) and exports `BCryptGenRandom`.
 - **Linux**: assumes either the `getrandom` symbol is resolvable in `libc.so.6` at load time (true for any glibc from the last decade-plus) or `/dev/urandom` exists and is world-readable.
 - **Android/macOS/iOS**: Android assumes `/dev/urandom` exists and is world-readable, which holds on every real device. macOS/iOS assume the Security framework's `SecRandomCopyBytes` is available, which it has been since macOS 10.7/iOS 2.0.

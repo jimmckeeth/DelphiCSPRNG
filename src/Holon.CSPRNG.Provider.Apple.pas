@@ -53,7 +53,7 @@ begin
     raise ECSPRNGError.Create('Unable to generate random bytes using SecRandomCopyBytes');
 end;
 
-function TCSPRNGProviderPosix.GetProvider: String;
+function TCSPRNGProviderApple.GetProvider: String;
 begin
   Result := 'Apple SecRandomCopyBytes';
 end;

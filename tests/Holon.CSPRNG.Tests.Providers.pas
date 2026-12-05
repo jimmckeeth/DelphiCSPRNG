@@ -103,6 +103,20 @@ type
 
     [Test]
     procedure TestGetFloat_Range;
+    [Test]
+    [TestCase('Empty', '-100')]
+    [TestCase('Short', '-1')]
+    [TestCase('Long', '1')]
+    [TestCase('Exact', '0')]
+    procedure TestNumericByteLengths(const Delta: Integer);
+    [Test]
+    procedure TestNumericRetryByteLengths;
+    [Test]
+    procedure TestIntegerRejectionSampling;
+    [Test]
+    procedure TestFloatEndpoints;
+    [Test]
+    procedure TestSignedIntegerBoundaries;
   end;
 
 implementation
@@ -113,6 +127,181 @@ uses
   System.Generics.Collections,
   System.Classes,
   Holon.CSPRNG.Provider.Base;
+
+type
+  TScriptedProvider = class(TCSPRNGProviderBase)
+  private
+    FDraws: TArray<TBytes>;
+    FDrawIndex: Integer;
+  protected
+    function GetBytes(const Count: Integer): TBytes; override;
+  public
+    constructor Create(const Draws: array of TBytes);
+    function GetProvider: String; override;
+    property DrawIndex: Integer read FDrawIndex;
+  end;
+
+constructor TScriptedProvider.Create(const Draws: array of TBytes);
+begin
+  inherited Create;
+  SetLength(FDraws, Length(Draws));
+  for var i := 0 to High(Draws) do
+    FDraws[i] := Copy(Draws[i]);
+end;
+
+function TScriptedProvider.GetBytes(const Count: Integer): TBytes;
+begin
+  if FDrawIndex >= Length(FDraws) then
+    raise Exception.Create('Unexpected random draw');
+  Result := Copy(FDraws[FDrawIndex]);
+  Inc(FDrawIndex);
+end;
+
+function TScriptedProvider.GetProvider: String;
+begin
+  Result := 'Scripted test provider';
+end;
+
+function DrawBytes(const Value: UInt64; const Count: Integer = 8): TBytes;
+begin
+  SetLength(Result, Count);
+  for var i := 0 to Count - 1 do
+    Result[i] := Byte((Value shr (8 * i)) and $FF);
+end;
+
+procedure ExerciseNumericHelper(Provider: TCSPRNGProviderBase; const Helper: Integer);
+begin
+  case Helper of
+    0: Provider.GetUInt32(5);
+    1: Provider.GetInt32(-2, 3);
+    2: Provider.GetInt64(-2, 3);
+    3: Provider.GetUInt64(5);
+    4: Provider.GetUInt64;
+    5: Provider.GetFloat;
+  end;
+end;
+
+procedure TCSPRNGProviderTests.TestNumericByteLengths(const Delta: Integer);
+var
+  Bytes: TBytes;
+  Count: Integer;
+  Provider: TScriptedProvider;
+begin
+  for var Helper := 0 to 5 do
+  begin
+    if Helper < 2 then
+      Count := 4
+    else
+      Count := 8;
+    SetLength(Bytes, System.Math.Max(0, Count + Delta));
+    // A zero draw is accepted immediately by each bounded getter.
+    for var i := 0 to High(Bytes) do
+      Bytes[i] := 0;
+    Provider := TScriptedProvider.Create([Bytes]);
+    try
+      if Delta = 0 then
+        Assert.WillNotRaiseAny(
+          procedure
+          begin
+            ExerciseNumericHelper(Provider, Helper);
+          end)
+      else
+        Assert.WillRaise(
+          procedure
+          begin
+            ExerciseNumericHelper(Provider, Helper);
+          end, ECSPRNGError);
+      Assert.AreEqual(1, Provider.DrawIndex);
+    finally
+      Provider.Free;
+    end;
+  end;
+end;
+
+procedure TCSPRNGProviderTests.TestNumericRetryByteLengths;
+var
+  Provider: TScriptedProvider;
+  Count: Integer;
+begin
+  for var Helper := 0 to 3 do
+  begin
+    if Helper < 2 then Count := 4 else Count := 8;
+    // All-FF is rejected for a six-value range; the next short draw must raise.
+    Provider := TScriptedProvider.Create([
+      DrawBytes(High(UInt64), Count), DrawBytes(0, Count - 1)]);
+    try
+      Assert.WillRaise(
+        procedure
+        begin
+          ExerciseNumericHelper(Provider, Helper);
+        end, ECSPRNGError);
+      Assert.AreEqual(2, Provider.DrawIndex);
+    finally
+      Provider.Free;
+    end;
+  end;
+end;
+
+procedure TCSPRNGProviderTests.TestIntegerRejectionSampling;
+var
+  Provider: TScriptedProvider;
+  Count: Integer;
+begin
+  for var Helper := 0 to 3 do
+  begin
+    if Helper < 2 then Count := 4 else Count := 8;
+    Provider := TScriptedProvider.Create([
+      DrawBytes(High(UInt64), Count), DrawBytes(5, Count)]);
+    try
+      case Helper of
+        0: Assert.AreEqual(UInt32(5), Provider.GetUInt32(5));
+        1: Assert.AreEqual(Int32(3), Provider.GetInt32(-2, 3));
+        2: Assert.AreEqual(Int64(3), Provider.GetInt64(-2, 3));
+        3: Assert.AreEqual(UInt64(5), Provider.GetUInt64(5));
+      end;
+      Assert.AreEqual(2, Provider.DrawIndex);
+    finally
+      Provider.Free;
+    end;
+  end;
+end;
+
+procedure TCSPRNGProviderTests.TestFloatEndpoints;
+var
+  Provider: TScriptedProvider;
+begin
+  Provider := TScriptedProvider.Create([DrawBytes(0), DrawBytes(High(UInt64))]);
+  try
+    Assert.IsTrue(Provider.GetFloat = 0.0);
+    Assert.IsTrue(Provider.GetFloat = 1.0 - (1.0 / 9007199254740992.0));
+  finally
+    Provider.Free;
+  end;
+end;
+
+procedure TCSPRNGProviderTests.TestSignedIntegerBoundaries;
+var
+  Provider: TScriptedProvider;
+begin
+  Provider := TScriptedProvider.Create([
+    DrawBytes(0), DrawBytes(High(UInt64)), DrawBytes(0), DrawBytes(1), DrawBytes(2),
+    DrawBytes(0, 4), DrawBytes(High(UInt32), 4)]);
+  try
+    Assert.AreEqual(Low(Int64), Provider.GetInt64);
+    Assert.AreEqual(High(Int64), Provider.GetInt64);
+    Assert.AreEqual(Int64(-1), Provider.GetInt64(-1, 1));
+    Assert.AreEqual(Int64(0), Provider.GetInt64(-1, 1));
+    Assert.AreEqual(Int64(1), Provider.GetInt64(-1, 1));
+    Assert.AreEqual(Low(Int32), Provider.GetInt32);
+    Assert.AreEqual(High(Int32), Provider.GetInt32);
+    Assert.AreEqual(Low(Int64), Provider.GetInt64(Low(Int64), Low(Int64)));
+    Assert.AreEqual(High(Int64), Provider.GetInt64(High(Int64), High(Int64)));
+    Assert.AreEqual(Int32(-7), Provider.GetInt32(-7, -7));
+    Assert.AreEqual(7, Provider.DrawIndex);
+  finally
+    Provider.Free;
+  end;
+end;
 
 { TCSPRNGProviderTests }
 

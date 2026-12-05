@@ -47,12 +47,20 @@ begin
   if Count = 0 then
     Exit; // Nothing to fill, and Result[0] would be an out-of-bounds access below.
 
-  FileStream := TFileStream.Create('/dev/urandom', fmOpenRead);
   try
-    if FileStream.Read(Result[0], Count) <> Count then
-      raise ECSPRNGError.Create('Unable to read sufficient random bytes from /dev/urandom');
-  finally
-    FileStream.Free;
+    FileStream := TFileStream.Create('/dev/urandom', fmOpenRead);
+    try
+      if FileStream.Read(Result[0], Count) <> Count then
+        raise ECSPRNGError.Create('Unable to read sufficient random bytes from /dev/urandom');
+    finally
+      FileStream.Free;
+    end;
+  except
+    on E: ECSPRNGError do
+      raise;
+    on E: EStreamError do
+      raise ECSPRNGError.CreateFmt('Unable to read /dev/urandom: %s: %s',
+        [E.ClassName, E.Message]);
   end;
 end;
 
