@@ -43,8 +43,8 @@ type
     procedure TestPadBytes_EmptyArrayTo8;
 
     [Test]
-    [TestCase('UInt32_DefaultRange', '123456')]
-    [TestCase('UInt32_SmallRange', '20')]
+    [NamedTestCase('UInt32_DefaultRange', '123456')]
+    [NamedTestCase('UInt32_SmallRange', '20')]
     procedure TestGetUInt32(const ExpectedMax: string);
     [Test]
     procedure TestGetUInt32_DefaultRange_NotDegenerate;
@@ -62,15 +62,15 @@ type
     procedure TestGetBytes_NegativeCount_RaisesECSPRNGError;
 
     [Test]
-    [TestCase('Int64_DefaultRange', '9223372036854775807')]
-    [TestCase('Int64_SmallRange', '1000000')]
-    [TestCase('Int64_SingleValue', '5')]
+    [NamedTestCase('Int64_DefaultRange', '9223372036854775807')]
+    [NamedTestCase('Int64_SmallRange', '1000000')]
+    [NamedTestCase('Int64_SingleValue', '5')]
     procedure TestGetInt64(const ExpectedMax: string);
 
     [Test]
-    [TestCase('Int32_DefaultRange', '2147483647')]
-    [TestCase('Int32_SmallRange', '100')]
-    [TestCase('Int32_SingleValue', '5')]
+    [NamedTestCase('Int32_DefaultRange', '2147483647')]
+    [NamedTestCase('Int32_SmallRange', '100')]
+    [NamedTestCase('Int32_SingleValue', '5')]
     procedure TestGetInt32(const ExpectedMax: string);
     [Test]
     procedure TestGetInt32_NegativeRange;
@@ -84,15 +84,15 @@ type
     procedure TestGetInt64_MinGreaterThanMax_RaisesECSPRNGError;
 
     [Test]
-    [TestCase('UInt64_DefaultRange', '$FFFFFFFFFFFFFFFF')]
-    [TestCase('UInt64_SmallRange', '1000000')]
-    [TestCase('UInt64_SingleValue', '5')]
+    [NamedTestCase('UInt64_DefaultRange', '$FFFFFFFFFFFFFFFF')]
+    [NamedTestCase('UInt64_SmallRange', '1000000')]
+    [NamedTestCase('UInt64_SingleValue', '5')]
     procedure TestGetUInt64(const ExpectedMax: string);
 
     [Test]
-    [TestCase('Len64','64')]
-    [TestCase('Len512','512')]
-    [TestCase('Len2048','2048')]
+    [NamedTestCase('Len64','64')]
+    [NamedTestCase('Len512','512')]
+    [NamedTestCase('Len2048','2048')]
     procedure TestGetBase64_CustomLength(const Len: String);
     [Test]
     procedure TestGetBase64_Length;
@@ -104,10 +104,10 @@ type
     [Test]
     procedure TestGetFloat_Range;
     [Test]
-    [TestCase('Empty', '-100')]
-    [TestCase('Short', '-1')]
-    [TestCase('Long', '1')]
-    [TestCase('Exact', '0')]
+    [NamedTestCase('Empty', '-100')]
+    [NamedTestCase('Short', '-1')]
+    [NamedTestCase('Long', '1')]
+    [NamedTestCase('Exact', '0')]
     procedure TestNumericByteLengths(const Delta: Integer);
     [Test]
     procedure TestNumericRetryByteLengths;
