@@ -1,4 +1,8 @@
+<<<<<<<< HEAD:demo/cli/CSPRNG.demo.cli.dpr
 program CSPRNG.demo.cli;
+========
+program Holon.CSPRNG_sample;
+>>>>>>>> 11a378df021a055f90fb91beb4e09b131ebc7b71:demo/cli/Holon.CSPRNG_sample.dpr
 
 {$APPTYPE CONSOLE}
 
@@ -6,9 +10,22 @@ program CSPRNG.demo.cli;
 
 uses
   System.SysUtils,
+<<<<<<<< HEAD:demo/cli/CSPRNG.demo.cli.dpr
   Holon.CSPRNG,
   Holon.CSPRNG.Interfaces,
   Holon.ValidateRNG;
+========
+  Holon.CSPRNG in '..\src\Holon.CSPRNG.pas',
+  Holon.CSPRNG.Provider.Windows in '..\src\Holon.CSPRNG.Provider.Windows.pas',
+  Holon.CSPRNG.Interfaces in '..\src\Holon.CSPRNG.Interfaces.pas',
+  Holon.CSPRNG.Provider.Base in '..\src\Holon.CSPRNG.Provider.Base.pas',
+  Holon.CSPRNG.Provider.Posix in '..\src\Holon.CSPRNG.Provider.Posix.pas',
+  Holon.CSPRNG.Provider.Linux in '..\src\Holon.CSPRNG.Provider.Linux.pas',
+  Holon.CSPRNG.Provider.Apple in '..\src\Holon.CSPRNG.Provider.Apple.pas',
+  Holon.SecureMemory in '..\src\Holon.SecureMemory.pas',
+  Holon.SecureMemory.Platform in '..\src\Holon.SecureMemory.Platform.pas',
+  Holon.ValidateRNG in '..\src\Holon.ValidateRNG.pas';
+>>>>>>>> 11a378df021a055f90fb91beb4e09b131ebc7b71:demo/cli/Holon.CSPRNG_sample.dpr
 
 begin
   try
