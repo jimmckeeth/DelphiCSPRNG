@@ -30,11 +30,11 @@ type
     // Generates a cryptographically secure random unsigned 32-bit integer.
     function GetUInt32(const max: UInt32 = High(UInt32)): UInt32;
 
-    // Generates a cryptographically secure random signed 32-bit integer.
-    function GetInt32(const max: Int32 = High(Int32)): Int32;
+    // Generates a cryptographically secure random signed 32-bit integer in [min, max].
+    function GetInt32(const min: Int32 = Low(Int32); const max: Int32 = High(Int32)): Int32;
 
-    // Generates a cryptographically secure random signed 64-bit integer.
-    function GetInt64(const max: Int64 = High(Int64)): Int64;
+    // Generates a cryptographically secure random signed 64-bit integer in [min, max].
+    function GetInt64(const min: Int64 = Low(Int64); const max: Int64 = High(Int64)): Int64;
 
     // Generates a cryptographically secure random unsigned 64-bit integer.
     function GetUInt64(const max: UInt64 = High(UInt64)): UInt64;
@@ -59,8 +59,10 @@ All of these methods raise `ECSPRNGError` (declared in `Holon.CSPRNG.Interfaces.
 
 `TCSPRNGProviderBase` (`Holon.CSPRNG.Provider.Base.pas`) implements every method in `ICSPRNGProvider` except `GetBytes`, which is `abstract`. Each platform unit only has to implement `GetBytes`; everything else — `GetUInt32`, `GetInt32`, `GetUInt64`, `GetInt64`, `GetFloat`, `GetBase64` — is built on top of it:
 
-- `GetUInt32`/`GetInt32` request 4 random bytes, interpret them as a little-endian `UInt32` (`ToUInt32`), then reduce that into `[0, max]` with `value mod (max + 1)`.
-- `GetUInt64`/`GetInt64` request 8 random bytes, interpret them as a little-endian `UInt64` (`ToUInt64`). `GetInt64` reduces with `value mod (max + 1)`; `GetUInt64` uses rejection sampling (see below) to stay unbiased and in-range.
+- `GetUInt32` requests 4 random bytes, interprets them as a little-endian `UInt32` (`ToUInt32`), then reduces that into `[0, max]` with `value mod (max + 1)`.
+- `GetInt32` requests 4 random bytes the same way, then reduces into `[min, max]` with `min + (value mod (max - min + 1))`, so it can return negative numbers when `min` is negative (the default `min` is `Low(Int32)`).
+- `GetUInt64` requests 8 random bytes, interprets them as a little-endian `UInt64` (`ToUInt64`), and uses rejection sampling (see below) to stay unbiased and in `[0, max]`.
+- `GetInt64` requests 8 random bytes the same way and reduces into `[min, max]` with `min + (value mod (max - min + 1))`, using unsigned wraparound arithmetic so it works correctly even when the range spans zero. The one exception is the full `Low(Int64)..High(Int64)` default range: the range size there is 2^64, which doesn't fit in a `UInt64`, so that case skips reduction entirely and returns the raw 8 bytes.
 - `GetFloat` requests 8 random bytes and divides the `UInt64` value by `High(UInt64)` to scale it into `[0, 1)`.
 - `GetBase64` requests `len` random bytes (this is a byte count, not the length of the resulting string) and Base64-encodes them.
 
@@ -77,8 +79,8 @@ All of these methods raise `ECSPRNGError` (declared in `Holon.CSPRNG.Interfaces.
 
 - **Providers always return exactly the requested number of bytes, in one call.** The base class's integer/float helpers never check `Length()` on what `GetBytes` returns — a provider that raises on failure but otherwise returns a short read isn't handled.
 - **Byte order is little-endian throughout.** `ToUInt32`/`ToInt32`/`ToInt64`/`ToUInt64` explicitly assemble bytes in little-endian order, and `GetFloat` reuses `ToUInt64` rather than doing its own raw pointer cast, so the whole class is consistent. This only matters if Delphi ever targets a big-endian platform, which none of its current platforms are.
-- **`GetInt32`/`GetInt64` never actually return negative numbers.** Despite being documented as "signed" values, both only ever produce a value in `[0, max]`; a negative `max` raises an exception instead of expanding the range.
-- **Range reduction uses `value mod (max + 1)`** for `GetUInt32`/`GetInt32`/`GetInt64`, which has the standard small modulo bias toward lower values whenever `max + 1` doesn't evenly divide the sampled domain (2^32 or 2^64). `GetUInt64` instead uses rejection sampling (draws are retried whenever they'd fall in the leftover, non-uniform region at the top of the range), which is both unbiased and guaranteed to stay within `[0, max]`.
+- **`GetInt32`/`GetInt64` take both a `min` and a `max`, and can return negative numbers.** `min` defaults to the type's most negative value (`Low(Int32)`/`Low(Int64)`), so a no-argument call draws from the full signed range; `min` must be less than or equal to `max`, or `ECSPRNGError` is raised.
+- **Range reduction uses `min + (value mod (max - min + 1))`** for `GetUInt32`/`GetInt32`/`GetInt64` (`GetUInt32` is just the `min = 0` case), which has the standard small modulo bias toward lower values whenever the range size doesn't evenly divide the sampled domain (2^32 or 2^64). `GetUInt64` instead uses rejection sampling (draws are retried whenever they'd fall in the leftover, non-uniform region at the top of the range), which is both unbiased and guaranteed to stay within `[0, max]`.
 - **Windows**: assumes `bcrypt.dll` is present (it has been since Windows Vista) and exports `BCryptGenRandom`.
 - **Linux**: assumes either the `getrandom` symbol is resolvable in `libc.so.6` at load time (true for any glibc from the last decade-plus) or `/dev/urandom` exists and is world-readable.
 - **Android/macOS/iOS**: Android assumes `/dev/urandom` exists and is world-readable, which holds on every real device. macOS/iOS assume the Security framework's `SecRandomCopyBytes` is available, which it has been since macOS 10.7/iOS 2.0.

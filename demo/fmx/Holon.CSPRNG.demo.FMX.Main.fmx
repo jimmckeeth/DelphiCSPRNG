@@ -1,9 +1,11 @@
-object Form28: TForm28
+object CSPRNGDemoForm: TCSPRNGDemoForm
   Left = 0
   Top = 0
   Caption = 'Delphi CSPRNG Demo'
   ClientHeight = 480
-  ClientWidth = 800
+  ClientWidth = 733
+  Constraints.MinHeight = 480.000000000000000000
+  Constraints.MinWidth = 730.000000000000000000
   FormFactor.Width = 320
   FormFactor.Height = 480
   FormFactor.Devices = [Desktop]
@@ -12,19 +14,20 @@ object Form28: TForm28
   object Memo1: TMemo
     Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
     DataDetectorTypes = []
+    ReadOnly = True
     ShowScrollBars = False
     TextSettings.WordWrap = True
     Align = Client
-    Size.Width = 800.000000000000000000
+    Size.Width = 733.000000000000000000
     Size.Height = 431.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
-    Viewport.Width = 796.000000000000000000
+    Viewport.Width = 729.000000000000000000
     Viewport.Height = 427.000000000000000000
   end
   object Layout1: TLayout
     Align = MostTop
-    Size.Width = 800.000000000000000000
+    Size.Width = 733.000000000000000000
     Size.Height = 49.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
@@ -140,7 +143,7 @@ object Form28: TForm28
       Cursor = crIBeam
       Max = 2048.000000000000000000
       Value = 1024.000000000000000000
-      Position.X = 688.000000000000000000
+      Position.X = 621.000000000000000000
       Position.Y = 8.000000000000000000
       Margins.Left = 8.000000000000000000
       Margins.Top = 8.000000000000000000

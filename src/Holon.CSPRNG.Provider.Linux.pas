@@ -26,6 +26,13 @@ type
     /// (pre-3.17) or the call fails.
     /// </summary>
     function GetBytes(const Count: Integer): TBytes; override;
+
+  public
+    /// <summary>
+    /// Returns the name of the current provider. This is fixed based on platform.
+    /// </summary>
+    function GetProvider: String; override;
+
   end;
 
 implementation
@@ -50,6 +57,16 @@ begin
   // Fall back to /dev/urandom if the kernel doesn't support getrandom (pre-3.17) or the
   // call was interrupted/incomplete.
   Result := inherited GetBytes(Count);
+end;
+
+function TCSPRNGProviderLinux.GetProvider: String;
+var
+  test: Byte;
+begin
+  if getrandom(@test, 1, 0) = 1 then
+    Result := 'Linux libc.so.6 getrandom'
+  else
+    Result := inherited GetProvider;
 end;
 
 {$ELSE}

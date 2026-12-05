@@ -13,7 +13,6 @@ type
   /// implement.
   /// </summary>
   TCSPRNGProviderBase = class abstract(TInterfacedObject, ICSPRNGProvider)
-
   protected
     /// <summary>
     /// Generates the specified number of cryptographically secure random bytes. Every
@@ -35,18 +34,18 @@ type
     function GetUInt32(const max: UInt32 = High(UInt32)): UInt32;
 
     /// <summary>
-    /// Generates a cryptographically secure random integer in the range [0, max]. Despite
-    /// the "Int32" name (inherited from ICSPRNGProvider), this never returns a negative
-    /// value; max must be zero or greater.
+    /// Generates a cryptographically secure random integer in the range [min, max],
+    /// which may include negative values. Defaults to the full Int32 range. min must
+    /// be less than or equal to max.
     /// </summary>
-    function GetInt32(const max: Int32 = High(Int32)): Int32;
+    function GetInt32(const min: Int32 = Low(Int32); const max: Int32 = High(Int32)): Int32;
 
     /// <summary>
-    /// Generates a cryptographically secure random integer in the range [0, max]. Despite
-    /// the "Int64" name (inherited from ICSPRNGProvider), this never returns a negative
-    /// value; max must be zero or greater.
+    /// Generates a cryptographically secure random integer in the range [min, max],
+    /// which may include negative values. Defaults to the full Int64 range. min must
+    /// be less than or equal to max.
     /// </summary>
-    function GetInt64(const max: Int64 = High(Int64)): Int64;
+    function GetInt64(const min: Int64 = Low(Int64); const max: Int64 = High(Int64)): Int64;
 
     /// <summary>
     /// Generates a cryptographically secure random unsigned 64-bit integer in the
@@ -61,6 +60,11 @@ type
     /// of the resulting string.
     /// </summary>
     function GetBase64(const len: Integer = 1024): String;
+
+    /// <summary>
+    /// Returns the name of the current provider. This is fixed based on platform.
+    /// </summary>
+    function GetProvider: String; virtual; abstract;
 
     // Helpers
 
@@ -109,7 +113,6 @@ type
     /// (that case needs no reduction at all - see GetUInt64) or 0.
     /// </summary>
     class function TryReduceUInt64(const Value, max: UInt64; out Reduced: UInt64): Boolean; static;
-
   end;
 
 implementation
@@ -135,38 +138,52 @@ begin
   Result := UInt32(Value mod (UInt64(max) + 1));  // Modulo and cast to UInt32
 end;
 
-function TCSPRNGProviderBase.GetInt32(const max: Int32 = High(Int32)): Int32;
+function TCSPRNGProviderBase.GetInt32(const min: Int32 = Low(Int32); const max: Int32 = High(Int32)): Int32;
 var
   RandomBytes: TBytes;
   Value: UInt64;
+  RangeSize: UInt64;
 begin
-  if max < 0 then
-    raise ECSPRNGError.Create('Max value must be greater than or equal to 0');
+  if min > max then
+    raise ECSPRNGError.Create('min must be less than or equal to max');
 
   RandomBytes := GetBytes(SizeOf(Int32)); // Get 4 random bytes
 
   // See GetUInt32 for why this must be ToUInt32, not ToUInt64.
   Value := UInt64(ToUInt32(RandomBytes));
 
-  // Value mod (max+1) is always in [0, max], and max <= High(Int32), so the result
-  // always fits Int32 without needing any further adjustment.
-  Result := Int32(Value mod (UInt64(max) + 1));
+  // max - min always fits in an Int64 without overflow, since both are Int32, so
+  // RangeSize (at most 2^32) never needs the wraparound trick GetInt64 needs.
+  RangeSize := UInt64(Int64(max) - Int64(min)) + 1;
+
+  // min + (Value mod RangeSize) is always in [min, max], and both fit Int32, so the
+  // result always fits Int32 without needing any further adjustment.
+  Result := Int32(Int64(min) + Int64(Value mod RangeSize));
 end;
 
-function TCSPRNGProviderBase.GetInt64(const max: Int64 = High(Int64)): Int64;
+function TCSPRNGProviderBase.GetInt64(const min: Int64 = Low(Int64); const max: Int64 = High(Int64)): Int64;
 var
   RandomBytes: TBytes;
   Value: UInt64;
+  RangeSize: UInt64;
 begin
-  if max < 0 then
-    raise ECSPRNGError.Create('Max value must be greater than or equal to 0');
+  if min > max then
+    raise ECSPRNGError.Create('min must be less than or equal to max');
 
   RandomBytes := GetBytes(SizeOf(Int64));
   Value := ToUInt64(RandomBytes);
 
-  // Value mod (max+1) is always in [0, max], and max <= High(Int64), so the result
-  // always fits Int64 without needing any further adjustment.
-  Result := Int64(Value mod (UInt64(max) + 1));
+  // Full Int64 range: RangeSize would be 2^64, which doesn't fit in UInt64, so (as in
+  // GetUInt64) no reduction is needed at all - every possible 8-byte value is in range.
+  if (min = Low(Int64)) and (max = High(Int64)) then
+    Exit(Int64(Value));
+
+  // UInt64(max) and UInt64(min) are same-size bit-pattern reinterpretations (two's
+  // complement), so this wraparound subtraction/addition correctly computes max - min
+  // and min + offset even though min may be negative and the true sum doesn't fit
+  // through signed Int64 arithmetic directly.
+  RangeSize := UInt64(max) - UInt64(min) + 1;
+  Result := Int64(UInt64(min) + (Value mod RangeSize));
 end;
 
 function TCSPRNGProviderBase.GetUInt64(const max: UInt64 = High(UInt64)): UInt64;

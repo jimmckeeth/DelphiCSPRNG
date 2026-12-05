@@ -31,18 +31,18 @@ type
     function GetUInt32(const max: UInt32 = High(UInt32)): UInt32;
 
     /// <summary>
-    /// Generates a cryptographically secure random 32-bit integer in the range [0, max].
-    /// Note that despite the "signed" type, this never returns a negative value; max
-    /// must be zero or greater.
+    /// Generates a cryptographically secure random 32-bit integer in the range
+    /// [min, max], which may include negative values. Defaults to the full Int32
+    /// range. min must be less than or equal to max.
     /// </summary>
-    function GetInt32(const max: Int32 = High(Int32)): Int32;
+    function GetInt32(const min: Int32 = Low(Int32); const max: Int32 = High(Int32)): Int32;
 
     /// <summary>
-    /// Generates a cryptographically secure random 64-bit integer in the range [0, max].
-    /// Note that despite the "signed" type, this never returns a negative value; max
-    /// must be zero or greater.
+    /// Generates a cryptographically secure random 64-bit integer in the range
+    /// [min, max], which may include negative values. Defaults to the full Int64
+    /// range. min must be less than or equal to max.
     /// </summary>
-    function GetInt64(const max: Int64 = High(Int64)): Int64;
+    function GetInt64(const min: Int64 = Low(Int64); const max: Int64 = High(Int64)): Int64;
 
     /// <summary>
     /// Generates a cryptographically secure random unsigned 64-bit integer in the
@@ -61,6 +61,11 @@ type
     /// of the resulting string.
     /// </summary>
     function GetBase64(const len: Integer = 1024): String;
+
+    /// <summary>
+    /// Returns the name of the current provider. This is fixed based on platform.
+    /// </summary>
+    function GetProvider: String;
   end;
 
 

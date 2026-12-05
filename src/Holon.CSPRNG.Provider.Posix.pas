@@ -24,6 +24,12 @@ type
     /// choice here).
     /// </summary>
     function GetBytes(const Count: Integer): TBytes; override;
+
+  public
+    /// <summary>
+    /// Returns the name of the current provider. This is fixed based on platform.
+    /// </summary>
+    function GetProvider: String; override;
   end;
 
 implementation
@@ -48,6 +54,11 @@ begin
   finally
     FileStream.Free;
   end;
+end;
+
+function TCSPRNGProviderPosix.GetProvider: String;
+begin
+  Result := 'Posix /dev/urandom';
 end;
 
 {$ELSE}

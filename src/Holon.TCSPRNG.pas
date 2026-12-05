@@ -1,4 +1,4 @@
-﻿unit Holon.CSPRNG.VCL;
+﻿unit Holon.TCSPRNG;
 
 interface
 
@@ -36,18 +36,18 @@ type
     function GetUInt32(const max: UInt32 = High(UInt32)): UInt32;
 
     /// <summary>
-    /// Generates a cryptographically secure random 32-bit integer in the range [0, max].
-    /// Note that despite the "signed" type, this never returns a negative value; max
-    /// must be zero or greater.
+    /// Generates a cryptographically secure random 32-bit integer in the range
+    /// [min, max], which may include negative values. Defaults to the full Int32
+    /// range. min must be less than or equal to max.
     /// </summary>
-    function GetInt32(const max: Int32 = High(Int32)): Int32;
+    function GetInt32(const min: Int32 = Low(Int32); const max: Int32 = High(Int32)): Int32;
 
     /// <summary>
-    /// Generates a cryptographically secure random 64-bit integer in the range [0, max].
-    /// Note that despite the "signed" type, this never returns a negative value; max
-    /// must be zero or greater.
+    /// Generates a cryptographically secure random 64-bit integer in the range
+    /// [min, max], which may include negative values. Defaults to the full Int64
+    /// range. min must be less than or equal to max.
     /// </summary>
-    function GetInt64(const max: Int64 = High(Int64)): Int64;
+    function GetInt64(const min: Int64 = Low(Int64); const max: Int64 = High(Int64)): Int64;
 
     /// <summary>
     /// Generates a cryptographically secure random unsigned 64-bit integer in the
@@ -66,12 +66,17 @@ type
     /// of the resulting string.
     /// </summary>
     function GetBase64(const len: Integer = 1024): String;
+
+    /// <summary>
+    /// Returns the name of the current provider. This is fixed based on platform.
+    /// </summary>
+    function GetProvider: String;
+
   published
-    //property RandomBase64: string read GetBase64String;
     property RandomUinteger: NativeUInt read GetUint stored false;
     property RandomInteger: NativeInt read GetInteger stored false;
-    property RadnomFloat: Double read GetFloat stored False;
-    property Length: Integer read FLength write SetLength;
+    property RadnomFloat: Double read GetFloat stored false;
+    property ProviderName: string read GetProvider stored false;
   end;
 
 procedure Register;
@@ -116,14 +121,14 @@ begin
   Result := Provider.GetUInt32(max);
 end;
 
-function TCSPRNG.GetInt32(const max: Int32 = High(Int32)): Int32;
+function TCSPRNG.GetInt32(const min: Int32 = Low(Int32); const max: Int32 = High(Int32)): Int32;
 begin
-  Result := Provider.GetInt32(max);
+  Result := Provider.GetInt32(min, max);
 end;
 
-function TCSPRNG.GetInt64(const max: Int64 = High(Int64)): Int64;
+function TCSPRNG.GetInt64(const min: Int64 = Low(Int64); const max: Int64 = High(Int64)): Int64;
 begin
-  Result := Provider.GetInt64(max);
+  Result := Provider.GetInt64(min, max);
 end;
 
 function TCSPRNG.GetInteger: NativeInt;
@@ -133,6 +138,11 @@ begin
   {$ELSE}
     Result := GetInt32();
   {$ENDIF}
+end;
+
+function TCSPRNG.GetProvider: String;
+begin
+  Result := Provider.GetProvider;
 end;
 
 function TCSPRNG.GetUInt64(const max: UInt64 = High(UInt64)): UInt64;

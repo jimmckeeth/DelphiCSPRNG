@@ -11,7 +11,7 @@ uses
   FMX.SpinBox;
 
 type
-  TForm28 = class(TForm)
+  TCSPRNGDemoForm = class(TForm)
     Button1: TButton;
     Memo1: TMemo;
     Button2: TButton;
@@ -39,7 +39,7 @@ type
   end;
 
 var
-  Form28: TForm28;
+  CSPRNGDemoForm: TCSPRNGDemoForm;
 
 implementation
 
@@ -54,7 +54,7 @@ begin
     Result := Result + IntToHex(b, 2);
 end;
 
-procedure TForm28.ShowValues(const AGetValue: TFunc<string>);
+procedure TCSPRNGDemoForm.ShowValues(const AGetValue: TFunc<string>);
 var
   s: TStringList;
   i: Integer;
@@ -69,13 +69,13 @@ begin
   end;
 end;
 
-procedure TForm28.Button1Click(Sender: TObject);
+procedure TCSPRNGDemoForm.Button1Click(Sender: TObject);
 begin
   // GetBase64
   Memo1.Lines.Text := rng.GetBase64(Trunc(SpinBox1.Value));
 end;
 
-procedure TForm28.Button2Click(Sender: TObject);
+procedure TCSPRNGDemoForm.Button2Click(Sender: TObject);
 begin
   // GetUInt32
   ShowValues(
@@ -85,7 +85,7 @@ begin
     end);
 end;
 
-procedure TForm28.Button3Click(Sender: TObject);
+procedure TCSPRNGDemoForm.Button3Click(Sender: TObject);
 begin
   // GetFloat
   ShowValues(
@@ -95,13 +95,13 @@ begin
     end);
 end;
 
-procedure TForm28.Button4Click(Sender: TObject);
+procedure TCSPRNGDemoForm.Button4Click(Sender: TObject);
 begin
   // GetBytes
   Memo1.Lines.Text := BytesToHexStr(rng.GetBytes(Trunc(SpinBox1.Value)));
 end;
 
-procedure TForm28.Button5Click(Sender: TObject);
+procedure TCSPRNGDemoForm.Button5Click(Sender: TObject);
 begin
   // GetInt32
   ShowValues(
@@ -111,7 +111,7 @@ begin
     end);
 end;
 
-procedure TForm28.Button6Click(Sender: TObject);
+procedure TCSPRNGDemoForm.Button6Click(Sender: TObject);
 begin
   // GetInt64
   ShowValues(
@@ -121,7 +121,7 @@ begin
     end);
 end;
 
-procedure TForm28.Button7Click(Sender: TObject);
+procedure TCSPRNGDemoForm.Button7Click(Sender: TObject);
 begin
   // GetUInt64
   ShowValues(
@@ -131,7 +131,7 @@ begin
     end);
 end;
 
-procedure TForm28.FormCreate(Sender: TObject);
+procedure TCSPRNGDemoForm.FormCreate(Sender: TObject);
 begin
   rng := GetCSPRNGProvider;
 end;

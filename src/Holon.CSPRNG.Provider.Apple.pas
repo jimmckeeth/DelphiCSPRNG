@@ -5,7 +5,8 @@ interface
 {$IFDEF MACOS}
 
 uses
-  Holon.CSPRNG.Provider.Base, Holon.CSPRNG.Interfaces, Macapi.CoreFoundation, Macapi.Security, SysUtils;
+  Holon.CSPRNG.Provider.Base, Holon.CSPRNG.Interfaces,
+  Macapi.CoreFoundation, Macapi.Security, SysUtils;
 
 type
   /// <summary>
@@ -23,6 +24,12 @@ type
     /// App Sandbox file-system entitlements, and never blocks.
     /// </summary>
     function GetBytes(const Count: Integer): TBytes; override;
+
+  public
+    /// <summary>
+    /// Returns the name of the current provider. This is fixed based on platform.
+    /// </summary>
+    function GetProvider: String; override;
   end;
 
 implementation
@@ -44,6 +51,11 @@ begin
 
   if Status <> errSecSuccess then
     raise ECSPRNGError.Create('Unable to generate random bytes using SecRandomCopyBytes');
+end;
+
+function TCSPRNGProviderPosix.GetProvider: String;
+begin
+  Result := 'Apple SecRandomCopyBytes';
 end;
 
 {$ELSE}

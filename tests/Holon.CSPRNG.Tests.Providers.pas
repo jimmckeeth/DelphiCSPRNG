@@ -72,6 +72,16 @@ type
     [TestCase('Int32_SmallRange', '100')]
     [TestCase('Int32_SingleValue', '5')]
     procedure TestGetInt32(const ExpectedMax: string);
+    [Test]
+    procedure TestGetInt32_NegativeRange;
+    [Test]
+    procedure TestGetInt32_MinGreaterThanMax_RaisesECSPRNGError;
+    [Test]
+    procedure TestGetInt64_NegativeRange;
+    [Test]
+    procedure TestGetInt64_FullRange_NotDegenerate;
+    [Test]
+    procedure TestGetInt64_MinGreaterThanMax_RaisesECSPRNGError;
 
     [Test]
     [TestCase('UInt64_DefaultRange', '$FFFFFFFFFFFFFFFF')]
@@ -286,10 +296,75 @@ begin
 
   for i := 1 to 1000 do
   begin
-    Value := FCSPRNGProvider.GetInt32(MaxVal);
+    Value := FCSPRNGProvider.GetInt32(0, MaxVal);
     Assert.IsTrue(Value >= 0, 'Int32 below minimum (0)');
     Assert.IsTrue(Value <= MaxVal, 'Int32 above maximum');
   end;
+end;
+
+procedure TCSPRNGProviderTests.TestGetInt32_NegativeRange;
+var
+  Value: Int32;
+begin
+  for var i := 1 to 1000 do
+  begin
+    Value := FCSPRNGProvider.GetInt32(-100, -1);
+    Assert.IsTrue(Value >= -100, 'Int32 below minimum (-100)');
+    Assert.IsTrue(Value <= -1, 'Int32 above maximum (-1)');
+  end;
+end;
+
+procedure TCSPRNGProviderTests.TestGetInt32_MinGreaterThanMax_RaisesECSPRNGError;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      FCSPRNGProvider.GetInt32(1, 0);
+    end,
+    ECSPRNGError);
+end;
+
+procedure TCSPRNGProviderTests.TestGetInt64_NegativeRange;
+var
+  Value: Int64;
+begin
+  for var i := 1 to 1000 do
+  begin
+    Value := FCSPRNGProvider.GetInt64(-100, -1);
+    Assert.IsTrue(Value >= -100, 'Int64 below minimum (-100)');
+    Assert.IsTrue(Value <= -1, 'Int64 above maximum (-1)');
+  end;
+end;
+
+procedure TCSPRNGProviderTests.TestGetInt64_FullRange_NotDegenerate;
+const
+  SampleCount = 30;
+var
+  FirstValue, Value: Int64;
+  AllSame: Boolean;
+begin
+  // Regression guard for the full-range special case (min = Low(Int64), max =
+  // High(Int64)), where RangeSize would be 2^64 and can't be represented in UInt64.
+  FirstValue := FCSPRNGProvider.GetInt64;
+  AllSame := True;
+  for var i := 1 to SampleCount - 1 do
+  begin
+    Value := FCSPRNGProvider.GetInt64;
+    if Value <> FirstValue then
+      AllSame := False;
+  end;
+  Assert.IsFalse(AllSame, 'GetInt64 (default range) returned the same value ' +
+    IntToStr(SampleCount) + ' times in a row');
+end;
+
+procedure TCSPRNGProviderTests.TestGetInt64_MinGreaterThanMax_RaisesECSPRNGError;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      FCSPRNGProvider.GetInt64(1, 0);
+    end,
+    ECSPRNGError);
 end;
 
 procedure TCSPRNGProviderTests.TestGetInt64(const ExpectedMax: string);
@@ -301,7 +376,7 @@ begin
 
   for i := 1 to 1000 do
   begin
-    Value := FCSPRNGProvider.GetInt64(MaxVal);
+    Value := FCSPRNGProvider.GetInt64(0, MaxVal);
     Assert.IsTrue(Value >= 0, 'Int64 below minimum (0)');
     Assert.IsTrue(Value <= MaxVal, 'Int64 above maximum');
   end;

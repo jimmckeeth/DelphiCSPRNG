@@ -1,4 +1,4 @@
-﻿package Holon.CSPRNG.comp.VCL;
+﻿package Holon.CSPRNG.Design;
 
 {$R *.res}
 {$IFDEF IMPLICITBUILDING This IFDEF should not be used by users}
@@ -26,6 +26,7 @@
 {$DEFINE DEBUG}
 {$ENDIF IMPLICITBUILDING}
 {$DESCRIPTION 'Holon CSPRNG VCL Component'}
+{$LIBSUFFIX AUTO}
 {$IMPLICITBUILD ON}
 
 requires
@@ -33,6 +34,6 @@ requires
   Holon.CSPRNG.Runtime;
 
 contains
-  Holon.CSPRNG.VCL in '..\src\Holon.CSPRNG.VCL.pas';
+  Holon.TCSPRNG in '..\src\Holon.TCSPRNG.pas';
 
 end.

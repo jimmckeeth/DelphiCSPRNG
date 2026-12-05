@@ -25,6 +25,13 @@ type
     /// Generates cryptographically secure random bytes using BCryptGenRandom.
     /// </summary>
     function GetBytes(const Count: Integer): TBytes; override;
+
+  public
+    /// <summary>
+    /// Returns the name of the current provider. This is fixed based on platform.
+    /// </summary>
+    function GetProvider: String; override;
+
   end;
 
 implementation
@@ -54,6 +61,12 @@ begin
   if BCryptGenRandom(nil, pBytes, Count, BCRYPT_USE_SYSTEM_PREFERRED_RNG) <> STATUS_SUCCESS then
     raise ECSPRNGError.Create('Failed to generate random bytes');
 end;
+
+function TWindowsCSPRNGProvider.GetProvider: String;
+begin
+  Result := 'Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG';
+end;
+
 {$ELSE}
 implementation
 {$ENDIF}

@@ -29,12 +29,14 @@ begin
     for var i := 0 to limit do Writeln(rnd.GetUInt32($F0));
 
 
-    writeln(' - Int32(max) -');
+    writeln(' - Int32(full range, incl. negative) -');
     for var i := 0 to limit do Writeln(rnd.GetInt32());
-    writeln(' - Int32(quarter) -');
-    for var i := 0 to limit do Writeln(rnd.GetInt32(High(Int32) div 2));
-    writeln(' - Int32(small) -');
-    for var i := 0 to limit do Writeln(rnd.GetInt32($F0));
+    writeln(' - Int32(0..quarter) -');
+    for var i := 0 to limit do Writeln(rnd.GetInt32(0, High(Int32) div 2));
+    writeln(' - Int32(0..small) -');
+    for var i := 0 to limit do Writeln(rnd.GetInt32(0, $F0));
+    writeln(' - Int32(-100..100) -');
+    for var i := 0 to limit do Writeln(rnd.GetInt32(-100, 100));
 
     writeln(' - UInt64(max) -');
     for var i := 0 to limit do Writeln(rnd.GetUInt64);
@@ -43,12 +45,14 @@ begin
     writeln(' - UInt64(small) -');
     for var i := 0 to limit do Writeln(rnd.GetUInt64($F0));
 
-    writeln(' - Int64(max) -');
+    writeln(' - Int64(full range, incl. negative) -');
     for var i := 0 to limit do Writeln(rnd.GetInt64);
-    writeln(' - Int64(quarter) -');
-    for var i := 0 to limit do Writeln(rnd.GetInt64(High(UInt64) div 4));
-    writeln(' - Int64(small) -');
-    for var i := 0 to limit do Writeln(rnd.GetInt64($F0));
+    writeln(' - Int64(0..quarter) -');
+    for var i := 0 to limit do Writeln(rnd.GetInt64(0, High(Int64) div 4));
+    writeln(' - Int64(0..small) -');
+    for var i := 0 to limit do Writeln(rnd.GetInt64(0, $F0));
+    writeln(' - Int64(-100..100) -');
+    for var i := 0 to limit do Writeln(rnd.GetInt64(-100, 100));
 
     writeln(' - Holon.ValidateRNG (NIST SP 800-22 subset) -');
     var TestResults := TRandomnessTests.RunSuite(rnd, 40000); // 40,000 bits = 5,000 bytes

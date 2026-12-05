@@ -1,0 +1,10 @@
+﻿[CSPRNG1]
+Coordinates=0,0,76,36
+
+[Timer1]
+Coordinates=36,55,55,36
+
+[]
+Coordinates=10,10,53,58
+Visible=True
+
