@@ -71,5 +71,4 @@ begin
   end;
   Writeln;
   Writeln('Done!');
-  Readln;
 end.
