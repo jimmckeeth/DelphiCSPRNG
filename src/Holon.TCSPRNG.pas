@@ -16,10 +16,7 @@ type
   TCSPRNG = class(TComponent, ICSPRNGProvider)
   private
     FProvider: ICSPRNGProvider;
-    FLength: Integer;
     function Provider: ICSPRNGProvider;
-    function GetBase64String: string;
-    procedure SetLength(const Value: Integer);
     function GetInteger: NativeInt;
     function GetUint: NativeUInt;
   protected
@@ -90,16 +87,6 @@ begin
   if FProvider = nil then
     FProvider := GetCSPRNGProvider;
   Result := FProvider;
-end;
-
-procedure TCSPRNG.SetLength(const Value: Integer);
-begin
-  FLength := Value;
-end;
-
-function TCSPRNG.GetBase64String: string;
-begin
-  Result := GetBase64(FLength);
 end;
 
 function TCSPRNG.GetBytes(const Count: Integer): TBytes;

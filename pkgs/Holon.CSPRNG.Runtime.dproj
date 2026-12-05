@@ -2,7 +2,7 @@
     <PropertyGroup>
         <Base>True</Base>
         <AppType>Package</AppType>
-        <Config Condition="'$(Config)'==''">Debug</Config>
+        <Config Condition="'$(Config)'==''">Release</Config>
         <FrameworkType>None</FrameworkType>
         <MainSource>Holon.CSPRNG.Runtime.dpk</MainSource>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
@@ -65,7 +65,7 @@
         <DCC_Description>Holon CSPRNG using OS sources for all platforms.</DCC_Description>
         <DCC_ExeOutput>..\lib\$(Platform)\$(Config)</DCC_ExeOutput>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
-        <DCC_UnitSearchPath>..\lib\Android\Debug;..\lib\Android\Release;..\lib\Android64\Debug;..\lib\Android64\Release;..\lib\Linux64\Debug;..\lib\Linux64\Release;..\lib\Win32\Debug;..\lib\Win32\Release;..\lib\Win64\Debug;..\lib\Win64\Release;..\lib\Win64x\Debug;..\lib\Win64x\Release;..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DllSuffix>$(Auto)</DllSuffix>
         <GenDll>true</GenDll>
         <GenPackage>true</GenPackage>
