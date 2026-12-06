@@ -65,7 +65,7 @@
         <DCC_Description>Holon CSPRNG using OS sources for all platforms.</DCC_Description>
         <DCC_ExeOutput>..\lib\$(Platform)\$(Config)</DCC_ExeOutput>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
-        <DCC_UnitSearchPath>..\src;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\src;..\src\native\linux64;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DllSuffix>$(Auto)</DllSuffix>
         <GenDll>true</GenDll>
         <GenPackage>true</GenPackage>
@@ -132,6 +132,11 @@
         <DCCReference Include="..\src\Holon.CSPRNG.Provider.Apple.pas"/>
         <DCCReference Include="..\src\Holon.CSPRNG.pas"/>
         <DCCReference Include="..\src\Holon.CSPRNG.Interfaces.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.Base.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.ChaCha.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.ISAAC.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.HMACDRBG.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

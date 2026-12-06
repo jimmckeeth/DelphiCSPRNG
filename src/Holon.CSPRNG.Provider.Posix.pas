@@ -15,17 +15,16 @@ type
   /// getrandom(2) fast path ahead of the /dev/urandom fallback implemented here.
   /// </summary>
   TCSPRNGProviderPosix = class(TCSPRNGProviderBase)
-  protected
+  public
     /// <summary>
-    /// Generates cryptographically secure random bytes by reading /dev/urandom, which is
+    /// Fills Buffer with cryptographically secure random bytes by reading /dev/urandom, which is
     /// world-readable without any special permission and is Android's own recommended
     /// approach for native code (Android's getrandom() libc wrapper is only available
     /// from API level 28 onward, so /dev/urandom remains the more broadly compatible
     /// choice here).
     /// </summary>
-    function GetBytes(const Count: Integer): TBytes; override;
+    procedure FillBytes(var Buffer; const Count: Integer); override;
 
-  public
     /// <summary>
     /// Returns the name of the current provider. This is fixed based on platform.
     /// </summary>
@@ -36,20 +35,18 @@ implementation
 
 { TCSPRNGProviderPosix }
 
-function TCSPRNGProviderPosix.GetBytes(const Count: Integer): TBytes;
+procedure TCSPRNGProviderPosix.FillBytes(var Buffer; const Count: Integer);
 var
   FileStream: TFileStream;
 begin
   if Count < 0 then
     raise ECSPRNGError.Create('Count must be zero or greater');
-
-  SetLength(Result, Count);
   if Count = 0 then
-    Exit; // Nothing to fill, and Result[0] would be an out-of-bounds access below.
+    Exit;
 
   FileStream := TFileStream.Create('/dev/urandom', fmOpenRead);
   try
-    if FileStream.Read(Result[0], Count) <> Count then
+    if FileStream.Read(Buffer, Count) <> Count then
       raise ECSPRNGError.Create('Unable to read sufficient random bytes from /dev/urandom');
   finally
     FileStream.Free;

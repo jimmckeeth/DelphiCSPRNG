@@ -16,7 +16,7 @@ type
   /// shared Android/generic-POSIX unit.
   /// </summary>
   TCSPRNGProviderLinux = class(TCSPRNGProviderPosix)
-  protected
+  public
     /// <summary>
     /// Generates cryptographically secure random bytes, preferring the getrandom(2)
     /// syscall (Linux kernel 3.17+ / glibc 2.25+), which - unlike reading /dev/urandom
@@ -25,9 +25,8 @@ type
     /// inherited /dev/urandom implementation if the kernel doesn't support getrandom
     /// (pre-3.17) or the call fails.
     /// </summary>
-    function GetBytes(const Count: Integer): TBytes; override;
+    procedure FillBytes(var Buffer; const Count: Integer); override;
 
-  public
     /// <summary>
     /// Returns the name of the current provider. This is fixed based on platform.
     /// </summary>
@@ -42,21 +41,19 @@ function getrandom(Buf: Pointer; BufLen: NativeUInt; Flags: Cardinal): NativeInt
 
 { TCSPRNGProviderLinux }
 
-function TCSPRNGProviderLinux.GetBytes(const Count: Integer): TBytes;
+procedure TCSPRNGProviderLinux.FillBytes(var Buffer; const Count: Integer);
 begin
   if Count < 0 then
     raise ECSPRNGError.Create('Count must be zero or greater');
-
-  SetLength(Result, Count);
   if Count = 0 then
     Exit;
 
-  if getrandom(@Result[0], NativeUInt(Count), 0) = Count then
+  if getrandom(@Buffer, NativeUInt(Count), 0) = Count then
     Exit;
 
   // Fall back to /dev/urandom if the kernel doesn't support getrandom (pre-3.17) or the
   // call was interrupted/incomplete.
-  Result := inherited GetBytes(Count);
+  inherited FillBytes(Buffer, Count);
 end;
 
 function TCSPRNGProviderLinux.GetProvider: String;

@@ -20,13 +20,12 @@ type
   /// provider handle to open/close: every call is self-contained.
   /// </summary>
   TWindowsCSPRNGProvider = class(TCSPRNGProviderBase, ICSPRNGProvider)
-  protected
-    /// <summary>
-    /// Generates cryptographically secure random bytes using BCryptGenRandom.
-    /// </summary>
-    function GetBytes(const Count: Integer): TBytes; override;
-
   public
+    /// <summary>
+    /// Fills Buffer with cryptographically secure random bytes using BCryptGenRandom.
+    /// </summary>
+    procedure FillBytes(var Buffer; const Count: Integer); override;
+
     /// <summary>
     /// Returns the name of the current provider. This is fixed based on platform.
     /// </summary>
@@ -35,6 +34,9 @@ type
   end;
 
 implementation
+
+type
+  NTSTATUS = LongInt; // declared here because Winapi.Windows lacks it before Delphi 10.4
 
 const
   BCRYPT_USE_SYSTEM_PREFERRED_RNG = $00000002;
@@ -48,17 +50,15 @@ const
 
 { TWindowsCSPRNGProvider }
 
-function TWindowsCSPRNGProvider.GetBytes(const Count: Integer): TBytes;
-var
-  pBytes: PByte;
+procedure TWindowsCSPRNGProvider.FillBytes(var Buffer; const Count: Integer);
 begin
   if Count < 0 then
     raise ECSPRNGError.Create('Count must be zero or greater');
+  if Count = 0 then
+    Exit;
 
-  SetLength(Result, Count);
-  pBytes := PByte(Result);
   // hAlgorithm must be NULL when BCRYPT_USE_SYSTEM_PREFERRED_RNG is set.
-  if BCryptGenRandom(nil, pBytes, Count, BCRYPT_USE_SYSTEM_PREFERRED_RNG) <> STATUS_SUCCESS then
+  if BCryptGenRandom(nil, @Buffer, ULONG(Count), BCRYPT_USE_SYSTEM_PREFERRED_RNG) <> STATUS_SUCCESS then
     raise ECSPRNGError.Create('Failed to generate random bytes');
 end;
 

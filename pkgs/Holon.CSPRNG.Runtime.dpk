@@ -25,7 +25,7 @@
 {$IMAGEBASE $400000}
 {$DEFINE RELEASE}
 {$ENDIF IMPLICITBUILDING}
-{$DESCRIPTION 'Holon CSPRNG using OS sources for all platforms.'}
+{$DESCRIPTION 'Holon CSPRNG: OS providers plus ChaCha and ISAAC generators for all platforms.'}
 {$LIBSUFFIX AUTO}
 {$RUNONLY}
 {$IMPLICITBUILD ON}
@@ -40,6 +40,11 @@ contains
   Holon.CSPRNG.Provider.Base in '..\src\Holon.CSPRNG.Provider.Base.pas',
   Holon.CSPRNG.Provider.Apple in '..\src\Holon.CSPRNG.Provider.Apple.pas',
   Holon.CSPRNG in '..\src\Holon.CSPRNG.pas',
-  Holon.CSPRNG.Interfaces in '..\src\Holon.CSPRNG.Interfaces.pas';
+  Holon.CSPRNG.Interfaces in '..\src\Holon.CSPRNG.Interfaces.pas',
+  Holon.CSPRNG.Algorithms.Base in '..\src\Holon.CSPRNG.Algorithms.Base.pas',
+  Holon.CSPRNG.Algorithms.ChaCha in '..\src\Holon.CSPRNG.Algorithms.ChaCha.pas',
+  Holon.CSPRNG.Algorithms.ISAAC in '..\src\Holon.CSPRNG.Algorithms.ISAAC.pas',
+  Holon.CSPRNG.Algorithms.HMACDRBG in '..\src\Holon.CSPRNG.Algorithms.HMACDRBG.pas',
+  Holon.CSPRNG.Algorithms in '..\src\Holon.CSPRNG.Algorithms.pas';
 
 end.

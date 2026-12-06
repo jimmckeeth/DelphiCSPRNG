@@ -83,14 +83,23 @@
     <Target Name="Holon_CSPRNG_demo_VCL:Make">
         <MSBuild Projects="demo\vcl\Holon.CSPRNG.demo.VCL.dproj" Targets="Make"/>
     </Target>
+    <Target Name="Holon_CSPRNG_Bench">
+        <MSBuild Projects="demo\bench\Holon.CSPRNG.Bench.dproj"/>
+    </Target>
+    <Target Name="Holon_CSPRNG_Bench:Clean">
+        <MSBuild Projects="demo\bench\Holon.CSPRNG.Bench.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="Holon_CSPRNG_Bench:Make">
+        <MSBuild Projects="demo\bench\Holon.CSPRNG.Bench.dproj" Targets="Make"/>
+    </Target>
     <Target Name="Build">
-        <CallTarget Targets="Holon_CSPRNG_Runtime;Holon_CSPRNG_Design;CSPRNG_Tests;Holon_CSPRNG_demo_cli;Holon_CSPRNG_demo_FMX;Holon_CSPRNG_demo_VCL"/>
+        <CallTarget Targets="Holon_CSPRNG_Runtime;Holon_CSPRNG_Design;CSPRNG_Tests;Holon_CSPRNG_demo_cli;Holon_CSPRNG_demo_FMX;Holon_CSPRNG_demo_VCL;Holon_CSPRNG_Bench"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="Holon_CSPRNG_Runtime:Clean;Holon_CSPRNG_Design:Clean;CSPRNG_Tests:Clean;Holon_CSPRNG_demo_cli:Clean;Holon_CSPRNG_demo_FMX:Clean;Holon_CSPRNG_demo_VCL:Clean"/>
+        <CallTarget Targets="Holon_CSPRNG_Runtime:Clean;Holon_CSPRNG_Design:Clean;CSPRNG_Tests:Clean;Holon_CSPRNG_demo_cli:Clean;Holon_CSPRNG_demo_FMX:Clean;Holon_CSPRNG_demo_VCL:Clean;Holon_CSPRNG_Bench:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="Holon_CSPRNG_Runtime:Make;Holon_CSPRNG_Design:Make;CSPRNG_Tests:Make;Holon_CSPRNG_demo_cli:Make;Holon_CSPRNG_demo_FMX:Make;Holon_CSPRNG_demo_VCL:Make"/>
+        <CallTarget Targets="Holon_CSPRNG_Runtime:Make;Holon_CSPRNG_Design:Make;CSPRNG_Tests:Make;Holon_CSPRNG_demo_cli:Make;Holon_CSPRNG_demo_FMX:Make;Holon_CSPRNG_demo_VCL:Make;Holon_CSPRNG_Bench:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>

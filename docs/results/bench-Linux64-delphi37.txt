@@ -1,0 +1,24 @@
+DelphiCSPRNG benchmark - Linux64, compiler 37.0, release build, best of 7
+OS:       Fedora Linux 45 (KDE Plasma Desktop Edition) #1 SMP PREEMPT_DYNAMIC Mon Nov 23 18:24:22 UTC 2026 (Version 7.3.6)
+CPU:      13th Gen Intel(R) Core(TM) i7-1370P
+          GenuineIntel, family 6 model 186 stepping 2, 20 logical processors
+Features: SSE2 SSSE3 SSE4.1 AVX AVX2 AES-NI SHA RDRAND RDSEED
+ChaCha:   active kernel Pascal
+Fork:     detection by pthread_atfork
+
+Block kernels:
+  ISAAC block                           1442.5 MB/s  (236EE3B)
+  ISAAC-64 block                        2885.3 MB/s  (40753F6B1F0E8DBD)
+  ChaCha20 x16 blocks, Pascal            681.2 MB/s  (7)
+  ChaCha12 x16 blocks, Pascal           1086.9 MB/s  (26)
+  ChaCha8 x16 blocks, Pascal            1525.0 MB/s  (C6)
+
+Generators (entropy-seeded, through ICSPRNGProvider):
+  System FillBytes(64 KiB)               655.0 MB/s  GetUInt32:   16.7 ns/call (A6175D01)
+  ChaCha20 FillBytes(64 KiB)             681.8 MB/s  GetUInt32:   15.8 ns/call (F36959ED)
+  ChaCha12 FillBytes(64 KiB)            1091.8 MB/s  GetUInt32:   13.7 ns/call (CD89D78B)
+  ChaCha8 FillBytes(64 KiB)             1552.8 MB/s  GetUInt32:   12.7 ns/call (B36F4DE6)
+  ISAAC FillBytes(64 KiB)               1258.1 MB/s  GetUInt32:   10.8 ns/call (1292CBD5)
+  ISAAC-64 FillBytes(64 KiB)            2502.4 MB/s  GetUInt32:   11.8 ns/call (1E71E29D)
+  HMAC-DRBG-SHA256 FillBytes(64 KiB)      73.0 MB/s  GetUInt32:   68.1 ns/call (4DB49292)
+  HMAC-DRBG-SHA512 FillBytes(64 KiB)     111.8 MB/s  GetUInt32:   51.0 ns/call (D87CF3B8)
