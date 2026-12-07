@@ -17,12 +17,12 @@ uses
 type
   /// <summary>The generators CreateCSPRNG can build.</summary>
   TCSPRNGAlgorithm = (
-    caSystem,    // the OS provider (BCryptGenRandom, getrandom, SecRandomCopyBytes, ...)
-    caChaCha20,  // ChaCha20 fast-key-erasure generator
-    caChaCha12,  // ChaCha12 fast-key-erasure generator
-    caChaCha8,   // ChaCha8 fast-key-erasure generator
-    caISAAC,     // Bob Jenkins' ISAAC (32-bit words)
-    caISAAC64,   // Bob Jenkins' ISAAC-64 (64-bit words)
+    caSystem,          // the OS provider (BCryptGenRandom, getrandom, SecRandomCopyBytes, ...)
+    caChaCha20,        // ChaCha20 fast-key-erasure generator
+    caChaCha12,        // ChaCha12 fast-key-erasure generator
+    caChaCha8,         // ChaCha8 fast-key-erasure generator
+    caISAAC,           // Bob Jenkins' ISAAC (32-bit words)
+    caISAAC64,         // Bob Jenkins' ISAAC-64 (64-bit words)
     caHmacDrbgSHA256,  // NIST SP 800-90A HMAC_DRBG with SHA-256
     caHmacDrbgSHA512); // NIST SP 800-90A HMAC_DRBG with SHA-512
 
@@ -36,7 +36,7 @@ const
 /// returns the OS provider itself). Each call returns a new, independent instance;
 /// instances of the seedable algorithms are not thread-safe.
 /// </summary>
-function CreateCSPRNG(Algorithm: TCSPRNGAlgorithm): ICSPRNGProvider;
+function CreateCSPRNG(Algorithm: TCSPRNGAlgorithm = caSystem): ICSPRNGProvider;
 
 /// <summary>
 /// A new generator whose output is a reproducible function of Seed (any non-empty

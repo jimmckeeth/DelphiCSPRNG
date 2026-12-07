@@ -5,7 +5,7 @@
         <Config Condition="'$(Config)'==''">Release</Config>
         <FrameworkType>None</FrameworkType>
         <MainSource>Holon.CSPRNG.demo.cli.dpr</MainSource>
-        <Platform Condition="'$(Platform)'==''">Win32</Platform>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
         <ProjectGuid>{7F7C03D2-1B62-4C4B-8FA9-C2EEB044296C}</ProjectGuid>
         <ProjectName Condition="'$(ProjectName)'==''">Holon.CSPRNG.demo.cli</ProjectName>
         <ProjectVersion>20.5</ProjectVersion>

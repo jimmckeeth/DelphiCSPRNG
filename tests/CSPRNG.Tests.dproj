@@ -5,19 +5,11 @@
         <Config Condition="'$(Config)'==''">Release</Config>
         <FrameworkType>None</FrameworkType>
         <MainSource>Holon.CSPRNG.Tests.dpr</MainSource>
-        <Platform Condition="'$(Platform)'==''">Win32</Platform>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
         <ProjectGuid>{7D0CB541-0803-4C81-969D-19AF88443577}</ProjectGuid>
         <ProjectName Condition="'$(ProjectName)'==''">CSPRNG.Tests</ProjectName>
         <ProjectVersion>20.5</ProjectVersion>
         <TargetedPlatforms>131</TargetedPlatforms>
-    </PropertyGroup>
-    <PropertyGroup>
-        <!-- DUnitX: every supported Delphi ships DUnitX DCUs in $(BDS)\lib\<platform>\release,
-             which the default library path already finds. Where an install lacks them,
-             fall back to the DUnitX sources in the DPM cache (DPMSearch, further down, is
-             defined too late for the search path below and holds Delphi 13 DCUs only).
-             Override with /p:DUnitX=... if needed. -->
-        <DUnitX Condition="'$(DUnitX)'=='' and !Exists('$(BDS)\lib\$(Platform)\release\DUnitX.TestFramework.dcu')">$(APPDATA)\.dpm\package_cache\delphi13.0\VSoft.DUnitX\2.0.1\source</DUnitX>
     </PropertyGroup>
     <PropertyGroup Condition="('$(Platform)'=='Android64' and '$(Base)'=='true') or '$(Base_Android64)'!=''">
         <Base>true</Base>
@@ -120,6 +112,9 @@
         <VerInfo_Locale>1033</VerInfo_Locale>
     </PropertyGroup>
     <PropertyGroup>
+        <DUnitX Condition="'$(DUnitX)'=='' and !Exists('$(BDS)\lib\$(Platform)\release\DUnitX.TestFramework.dcu')">$(APPDATA)\.dpm\package_cache\delphi13.0\VSoft.DUnitX\2.0.1\source</DUnitX>
+    </PropertyGroup>
+    <PropertyGroup>
         <DPMCompiler>delphi13.0</DPMCompiler>
         <DPMCache Condition="'$(DPMCache)' == ''">$(APPDATA)\.dpm\package_cache</DPMCache>
         <DPM>$(DPMCache)\$(DPMCompiler)</DPM>
@@ -190,10 +185,6 @@
             </Packages>
         </DPM>
     </ProjectExtensions>
-    <PropertyGroup Condition="'$(Platform)'=='Linux64' and Exists('$(MSBuildProjectDirectory)\..\src\native\linux64\libholonsha256ni.a')">
-        <!-- Opt into the SHA-NI SHA-256 kernel when the prebuilt library is present (src/native/README.md). -->
-        <DCC_Define>HOLON_CSPRNG_SHANI_LINUX;$(DCC_Define)</DCC_Define>
-    </PropertyGroup>
     <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
     <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
     <Import Project="$(MSBuildProjectName).deployproj" Condition="Exists('$(MSBuildProjectName).deployproj')"/>

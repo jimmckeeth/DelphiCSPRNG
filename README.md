@@ -115,7 +115,10 @@ None of these are configurable or overridable by a caller - each platform unit h
 
 ## Seedable algorithms (ChaCha, ISAAC, ISAAC-64, HMAC_DRBG)
 
-Besides the OS providers, the library has user-space generators that run either from a seed you supply (reproducible output) or from OS entropy. They implement the same `ICSPRNGProvider`, so every getter works on them, plus `ISeedableCSPRNG`:
+Besides the OS providers, the library has user-space generators that run either from a seed you supply (reproducible output) or from OS entropy. They implement the same `ICSPRNGProvider`, so every getter works on them, plus `ISeedableCSPRNG`.
+
+[!TIP]
+Rule of thumb: for bulk bytes the OS provider is excellent. For many small values, a seedable algorithm is about 5× faster per call.
 
 ```pascal
 uses Holon.CSPRNG.Interfaces, Holon.CSPRNG.Algorithms;

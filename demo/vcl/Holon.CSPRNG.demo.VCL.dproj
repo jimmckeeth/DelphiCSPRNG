@@ -5,7 +5,7 @@
         <Config Condition="'$(Config)'==''">Release</Config>
         <FrameworkType>VCL</FrameworkType>
         <MainSource>Holon.CSPRNG.demo.VCL.dpr</MainSource>
-        <Platform Condition="'$(Platform)'==''">Win32</Platform>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
         <ProjectGuid>{422665A0-3174-4115-B10C-8896C77C5004}</ProjectGuid>
         <ProjectName Condition="'$(ProjectName)'==''">Holon.CSPRNG.demo.VCL</ProjectName>
         <ProjectVersion>20.5</ProjectVersion>

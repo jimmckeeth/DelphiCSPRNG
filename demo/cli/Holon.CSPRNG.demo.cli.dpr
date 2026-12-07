@@ -77,7 +77,10 @@ begin
     on E: Exception do
       Writeln(E.ClassName, ': ', E.Message);
   end;
-  Writeln;
-  Writeln('Done!');
-  Readln;
+  if FindCmdLineSwitch('pause') then
+  begin
+    Writeln;
+    Writeln('Done.. press <Enter> key to quit.');
+    Readln;
+  end;
 end.

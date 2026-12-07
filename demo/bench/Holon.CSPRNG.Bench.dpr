@@ -3,8 +3,8 @@ program Holon.CSPRNG.Bench;
 { Throughput benchmark for the OS provider and the user-space algorithms.
 
   Build the Release configuration for meaningful numbers:
-    DelphiBuildDPROJ.ps1 -ProjectFile demo\bench\Holon.CSPRNG.Bench.dproj -Config Release -Platform Win64
-  Run: bin\Win64\Release\Holon.CSPRNG.Bench.exe [--quick] }
+
+  Run: bin\Win64\Release\Holon.CSPRNG.Bench.exe [-quick] [-pause] }
 
 {$APPTYPE CONSOLE}
 
@@ -22,8 +22,12 @@ uses
   Holon.CSPRNG.Algorithms.HMACDRBG;
 
 var
+  // multiplies how much work each timed run does
+  // the -quick param changes to 1
   Scale: Integer = 4;
-  Reps: Integer = 7; // each figure is the best of Reps runs, to filter out noise
+
+  // each figure is the best of Reps runs, to filter out noise
+  Reps: Integer = 7;
 
 function Platform: string;
 begin
@@ -274,5 +278,11 @@ begin
   except
     on E: Exception do
       Writeln(E.ClassName, ': ', E.Message);
+  end;
+  if FindCmdLineSwitch('pause') then
+  begin
+    Writeln;
+    Writeln('Done.. press <Enter> key to quit.');
+    Readln;
   end;
 end.
