@@ -16,16 +16,15 @@ type
   /// framework API.
   /// </summary>
   TCSPRNGProviderApple = class(TCSPRNGProviderBase)
-  protected
+  public
     /// <summary>
-    /// Generates cryptographically secure random bytes using SecRandomCopyBytes, Apple's
+    /// Fills Buffer with cryptographically secure random bytes using SecRandomCopyBytes, Apple's
     /// documented and recommended CSPRNG API (Security framework). This is preferred over
     /// reading /dev/urandom directly: it performs no file I/O, cannot fail due to
     /// App Sandbox file-system entitlements, and never blocks.
     /// </summary>
-    function GetBytes(const Count: Integer): TBytes; override;
+    procedure FillBytes(var Buffer; const Count: Integer); override;
 
-  public
     /// <summary>
     /// Returns the name of the current provider. This is fixed based on platform.
     /// </summary>
@@ -36,24 +35,22 @@ implementation
 
 { TCSPRNGProviderApple }
 
-function TCSPRNGProviderApple.GetBytes(const Count: Integer): TBytes;
+procedure TCSPRNGProviderApple.FillBytes(var Buffer; const Count: Integer);
 var
   Status: Integer;
 begin
   if Count < 0 then
     raise ECSPRNGError.Create('Count must be zero or greater');
-
-  SetLength(Result, Count);
   if Count = 0 then
-    Exit; // Nothing to fill, and @Result[0] would be an out-of-bounds access below.
+    Exit;
 
-  Status := SecRandomCopyBytes(kSecRandomDefault, Count, @Result[0]);
+  Status := SecRandomCopyBytes(kSecRandomDefault, Count, @Buffer);
 
   if Status <> errSecSuccess then
     raise ECSPRNGError.Create('Unable to generate random bytes using SecRandomCopyBytes');
 end;
 
-function TCSPRNGProviderPosix.GetProvider: String;
+function TCSPRNGProviderApple.GetProvider: String;
 begin
   Result := 'Apple SecRandomCopyBytes';
 end;

@@ -11,6 +11,14 @@
         <ProjectVersion>20.5</ProjectVersion>
         <TargetedPlatforms>131</TargetedPlatforms>
     </PropertyGroup>
+    <PropertyGroup>
+        <!-- DUnitX: every supported Delphi ships DUnitX DCUs in $(BDS)\lib\<platform>\release,
+             which the default library path already finds. Where an install lacks them,
+             fall back to the DUnitX sources in the DPM cache (DPMSearch, further down, is
+             defined too late for the search path below and holds Delphi 13 DCUs only).
+             Override with /p:DUnitX=... if needed. -->
+        <DUnitX Condition="'$(DUnitX)'=='' and !Exists('$(BDS)\lib\$(Platform)\release\DUnitX.TestFramework.dcu')">$(APPDATA)\.dpm\package_cache\delphi13.0\VSoft.DUnitX\2.0.1\source</DUnitX>
+    </PropertyGroup>
     <PropertyGroup Condition="('$(Platform)'=='Android64' and '$(Base)'=='true') or '$(Base_Android64)'!=''">
         <Base>true</Base>
         <CfgParent>Base</CfgParent>
@@ -67,7 +75,7 @@
         <DCC_DcuOutput>..\lib\$(Platform)\$(Config)</DCC_DcuOutput>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)</DCC_ExeOutput>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
-        <DCC_UnitSearchPath>$(DPMSearch);..\src;$(DUnitX);$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>$(DPMSearch);..\src;..\src\native\linux64;$(DUnitX);$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <Icns_MainIcns>$(BDS)\bin\delphi_PROJECTICNS.icns</Icns_MainIcns>
         <Icon_MainIcon>$(BDS)\bin\delphi_PROJECTICON.ico</Icon_MainIcon>
     </PropertyGroup>
@@ -132,6 +140,17 @@
         <DCCReference Include="..\src\Holon.CSPRNG.Provider.Posix.pas"/>
         <DCCReference Include="..\src\Holon.CSPRNG.Provider.Linux.pas"/>
         <DCCReference Include="..\src\Holon.CSPRNG.Provider.Apple.pas"/>
+        <DCCReference Include="Holon.CSPRNG.Tests.Base.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.Base.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.ChaCha.pas"/>
+        <DCCReference Include="Holon.CSPRNG.Tests.Helpers.pas"/>
+        <DCCReference Include="Holon.CSPRNG.Tests.ChaCha.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.ISAAC.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.HMACDRBG.pas"/>
+        <DCCReference Include="Holon.CSPRNG.Tests.ISAAC.pas"/>
+        <DCCReference Include="Holon.CSPRNG.Tests.HMACDRBG.pas"/>
+        <DCCReference Include="..\src\Holon.CSPRNG.Algorithms.pas"/>
+        <DCCReference Include="Holon.CSPRNG.Tests.Seeded.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
@@ -171,6 +190,10 @@
             </Packages>
         </DPM>
     </ProjectExtensions>
+    <PropertyGroup Condition="'$(Platform)'=='Linux64' and Exists('$(MSBuildProjectDirectory)\..\src\native\linux64\libholonsha256ni.a')">
+        <!-- Opt into the SHA-NI SHA-256 kernel when the prebuilt library is present (src/native/README.md). -->
+        <DCC_Define>HOLON_CSPRNG_SHANI_LINUX;$(DCC_Define)</DCC_Define>
+    </PropertyGroup>
     <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
     <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
     <Import Project="$(MSBuildProjectName).deployproj" Condition="Exists('$(MSBuildProjectName).deployproj')"/>

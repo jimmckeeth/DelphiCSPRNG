@@ -42,10 +42,11 @@ type
     [Test]
     procedure TestPadBytes_EmptyArrayTo8;
 
-    [Test]
-    [TestCase('UInt32_DefaultRange', '123456')]
-    [TestCase('UInt32_SmallRange', '20')]
+    // Called once per value from TestGetUInt32_Cases: [TestCase] changed meaning between the
+    // DUnitX bundled with Delphi and DUnitX 2.x, so the cases are spelled out instead.
     procedure TestGetUInt32(const ExpectedMax: string);
+    [Test]
+    procedure TestGetUInt32_Cases;
     [Test]
     procedure TestGetUInt32_DefaultRange_NotDegenerate;
     [Test]
@@ -61,17 +62,17 @@ type
     [Test]
     procedure TestGetBytes_NegativeCount_RaisesECSPRNGError;
 
-    [Test]
-    [TestCase('Int64_DefaultRange', '9223372036854775807')]
-    [TestCase('Int64_SmallRange', '1000000')]
-    [TestCase('Int64_SingleValue', '5')]
+    // Called once per value from TestGetInt64_Cases: [TestCase] changed meaning between the
+    // DUnitX bundled with Delphi and DUnitX 2.x, so the cases are spelled out instead.
     procedure TestGetInt64(const ExpectedMax: string);
-
     [Test]
-    [TestCase('Int32_DefaultRange', '2147483647')]
-    [TestCase('Int32_SmallRange', '100')]
-    [TestCase('Int32_SingleValue', '5')]
+    procedure TestGetInt64_Cases;
+
+    // Called once per value from TestGetInt32_Cases: [TestCase] changed meaning between the
+    // DUnitX bundled with Delphi and DUnitX 2.x, so the cases are spelled out instead.
     procedure TestGetInt32(const ExpectedMax: string);
+    [Test]
+    procedure TestGetInt32_Cases;
     [Test]
     procedure TestGetInt32_NegativeRange;
     [Test]
@@ -83,17 +84,17 @@ type
     [Test]
     procedure TestGetInt64_MinGreaterThanMax_RaisesECSPRNGError;
 
-    [Test]
-    [TestCase('UInt64_DefaultRange', '$FFFFFFFFFFFFFFFF')]
-    [TestCase('UInt64_SmallRange', '1000000')]
-    [TestCase('UInt64_SingleValue', '5')]
+    // Called once per value from TestGetUInt64_Cases: [TestCase] changed meaning between the
+    // DUnitX bundled with Delphi and DUnitX 2.x, so the cases are spelled out instead.
     procedure TestGetUInt64(const ExpectedMax: string);
-
     [Test]
-    [TestCase('Len64','64')]
-    [TestCase('Len512','512')]
-    [TestCase('Len2048','2048')]
-    procedure TestGetBase64_CustomLength(const Len: String);
+    procedure TestGetUInt64_Cases;
+
+    // Called once per value from TestGetBase64_CustomLength_Cases: [TestCase] changed meaning between the
+    // DUnitX bundled with Delphi and DUnitX 2.x, so the cases are spelled out instead.
+    procedure TestGetBase64_CustomLength(const Len: string);
+    [Test]
+    procedure TestGetBase64_CustomLength_Cases;
     [Test]
     procedure TestGetBase64_Length;
     [Test]
@@ -115,6 +116,41 @@ uses
   Holon.CSPRNG.Provider.Base;
 
 { TCSPRNGProviderTests }
+
+procedure TCSPRNGProviderTests.TestGetUInt32_Cases;
+begin
+  TestGetUInt32('123456'); // UInt32_DefaultRange
+  TestGetUInt32('20'); // UInt32_SmallRange
+end;
+
+procedure TCSPRNGProviderTests.TestGetInt64_Cases;
+begin
+  TestGetInt64('9223372036854775807'); // Int64_DefaultRange
+  TestGetInt64('1000000'); // Int64_SmallRange
+  TestGetInt64('5'); // Int64_SingleValue
+end;
+
+procedure TCSPRNGProviderTests.TestGetInt32_Cases;
+begin
+  TestGetInt32('2147483647'); // Int32_DefaultRange
+  TestGetInt32('100'); // Int32_SmallRange
+  TestGetInt32('5'); // Int32_SingleValue
+end;
+
+procedure TCSPRNGProviderTests.TestGetUInt64_Cases;
+begin
+  TestGetUInt64('$FFFFFFFFFFFFFFFF'); // UInt64_DefaultRange
+  TestGetUInt64('1000000'); // UInt64_SmallRange
+  TestGetUInt64('5'); // UInt64_SingleValue
+end;
+
+procedure TCSPRNGProviderTests.TestGetBase64_CustomLength_Cases;
+begin
+  TestGetBase64_CustomLength('64'); // Len64
+  TestGetBase64_CustomLength('512'); // Len512
+  TestGetBase64_CustomLength('2048'); // Len2048
+end;
+
 
 procedure TCSPRNGProviderTests.Setup;
 begin
@@ -494,7 +530,7 @@ begin
     for i := 1 to 100 do
     begin
       Base64String := FCSPRNGProvider.GetBase64(64);
-      Assert.IsFalse(Strings.Contains(Base64String), 'Duplicate Base64 string generated');
+      Assert.IsTrue(Strings.IndexOf(Base64String) < 0, 'Duplicate Base64 string generated');
       Strings.Add(Base64String);
     end;
   finally
@@ -509,12 +545,12 @@ begin
   var Base64String := FCSPRNGProvider.GetBase64;
   var Encoding := TBase64Encoding.Create(0);
   try
-  Assert.WillNotRaiseAny(
-    procedure
-    begin
+    try
       Bytes := Encoding.DecodeStringToBytes(Base64String);
-    end,
-    'Invalid Base64 encoding');
+    except
+      on E: Exception do
+        Assert.Fail('Invalid Base64 encoding: ' + E.Message);
+    end;
   Assert.AreEqual(Base64String, Encoding.EncodeBytesToString(Bytes),
     'Failed round trip back to Base64.');
   finally

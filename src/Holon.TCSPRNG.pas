@@ -4,19 +4,23 @@ interface
 
 uses
   System.SysUtils, System.Classes,
-  Holon.CSPRNG, Holon.CSPRNG.Interfaces;
+  Holon.CSPRNG, Holon.CSPRNG.Interfaces, Holon.CSPRNG.Algorithms;
 
 type
   /// <summary>
   /// Drops Holon.CSPRNG.GetCSPRNGProvider on a form/data module as a non-visual
   /// component, so it can be wired up at design time and shared like any other
   /// component reference. Implements ICSPRNGProvider itself by delegating every
-  /// method to the platform provider, which is created lazily on first use.
+  /// method to the generator chosen by Algorithm (the OS provider by default),
+  /// which is created lazily on first use. Not thread-safe when Algorithm is a
+  /// seeded generator: give each thread its own component or provider.
   /// </summary>
   TCSPRNG = class(TComponent, ICSPRNGProvider)
   private
     FProvider: ICSPRNGProvider;
+    FAlgorithm: TCSPRNGAlgorithm;
     function Provider: ICSPRNGProvider;
+    procedure SetAlgorithm(const Value: TCSPRNGAlgorithm);
     function GetInteger: NativeInt;
     function GetUint: NativeUInt;
   protected
@@ -25,6 +29,11 @@ type
     /// Generates the specified number of cryptographically secure random bytes.
     /// </summary>
     function GetBytes(const Count: Integer): TBytes;
+
+    /// <summary>
+    /// Fills Count bytes of Buffer with cryptographically secure random bytes.
+    /// </summary>
+    procedure FillBytes(var Buffer; const Count: Integer);
 
     /// <summary>
     /// Generates a cryptographically secure random unsigned 32-bit integer in the
@@ -65,14 +74,21 @@ type
     function GetBase64(const len: Integer = 1024): String;
 
     /// <summary>
-    /// Returns the name of the current provider. This is fixed based on platform.
+    /// Returns the name of the current generator, e.g. "BCryptGenRandom" or
+    /// "ChaCha20 seeded from BCryptGenRandom".
     /// </summary>
     function GetProvider: String;
 
   published
+    /// <summary>
+    /// The generator to use. caSystem (default) is the OS provider; the others are
+    /// user-space generators seeded from it. Changing it discards the current
+    /// generator.
+    /// </summary>
+    property Algorithm: TCSPRNGAlgorithm read FAlgorithm write SetAlgorithm default caSystem;
     property RandomUinteger: NativeUInt read GetUint stored false;
     property RandomInteger: NativeInt read GetInteger stored false;
-    property RadnomFloat: Double read GetFloat stored false;
+    property RandomFloat: Double read GetFloat stored false;
     property ProviderName: string read GetProvider stored false;
   end;
 
@@ -85,13 +101,27 @@ implementation
 function TCSPRNG.Provider: ICSPRNGProvider;
 begin
   if FProvider = nil then
-    FProvider := GetCSPRNGProvider;
+    FProvider := CreateCSPRNG(FAlgorithm);
   Result := FProvider;
+end;
+
+procedure TCSPRNG.SetAlgorithm(const Value: TCSPRNGAlgorithm);
+begin
+  if Value <> FAlgorithm then
+  begin
+    FAlgorithm := Value;
+    FProvider := nil;
+  end;
 end;
 
 function TCSPRNG.GetBytes(const Count: Integer): TBytes;
 begin
   Result := Provider.GetBytes(Count);
+end;
+
+procedure TCSPRNG.FillBytes(var Buffer; const Count: Integer);
+begin
+  Provider.FillBytes(Buffer, Count);
 end;
 
 function TCSPRNG.GetUint: NativeUInt;

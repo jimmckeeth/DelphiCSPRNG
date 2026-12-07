@@ -1,5 +1,8 @@
 program Holon.CSPRNG.demo.cli;
 
+{ Usage: Holon.CSPRNG.demo.cli [algorithm]
+  algorithm is one of System (default), ChaCha20, ChaCha12, ChaCha8, ISAAC, ISAAC-64. }
+
 {$APPTYPE CONSOLE}
 
 {$R *.res}
@@ -8,11 +11,16 @@ uses
   System.SysUtils,
   Holon.CSPRNG,
   Holon.CSPRNG.Interfaces,
+  Holon.CSPRNG.Algorithms,
   Holon.ValidateRNG;
 
 begin
   try
-    var rnd := Holon.CSPRNG.GetCSPRNGProvider;
+    var Algo := caSystem;
+    if (ParamCount >= 1) and not TryStrToCSPRNGAlgorithm(ParamStr(1), Algo) then
+      raise Exception.CreateFmt('Unknown algorithm "%s"', [ParamStr(1)]);
+    var rnd := CreateCSPRNG(Algo);
+    Writeln('Generator: ', rnd.GetProvider);
     for var b in rnd.GetBytes(1000) do
     begin
       write(IntToHex(b, 2).ToLower);

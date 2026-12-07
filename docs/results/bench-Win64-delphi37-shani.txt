@@ -1,0 +1,31 @@
+DelphiCSPRNG benchmark - Win64, compiler 37.0, release build, best of 7
+OS:       Windows 11 (Version 25H2, OS Build 26200.9974, 64-bit Edition)
+CPU:      AMD Ryzen 5 3600 6-Core Processor
+          AuthenticAMD, family 23 model 113 stepping 0, 6 logical processors
+Features: SSE2 SSSE3 SSE4.1 AVX AVX2 AES-NI SHA RDRAND RDSEED
+ChaCha:   active kernel SSE2
+SHA-256:  active kernel SHA-NI
+Fork:     detection not needed (no fork)
+
+Block kernels:
+  ISAAC block                           1599.3 MB/s  (236EE3B)
+  ISAAC-64 block                        3140.0 MB/s  (40753F6B1F0E8DBD)
+  ChaCha20 x16 blocks, Pascal            225.0 MB/s  (7)
+  ChaCha12 x16 blocks, Pascal            368.8 MB/s  (26)
+  ChaCha8 x16 blocks, Pascal             533.0 MB/s  (C6)
+  ChaCha20 x16 blocks, SSE2             1112.8 MB/s  (7)
+  ChaCha12 x16 blocks, SSE2             1551.0 MB/s  (26)
+  ChaCha8 x16 blocks, SSE2              2314.0 MB/s  (C6)
+  SHA-256 hash, Pascal                   168.5 MB/s  (46)
+  SHA-256 hash, SHA-NI                  1830.6 MB/s  (46)
+  SHA-512 hash, Pascal                   258.1 MB/s  (B3)
+
+Generators (entropy-seeded, through ICSPRNGProvider):
+  System FillBytes(64 KiB)              4605.1 MB/s  GetUInt32:   64.0 ns/call (CA1098DA)
+  ChaCha20 FillBytes(64 KiB)            1166.5 MB/s  GetUInt32:   15.3 ns/call (49E9EFB3)
+  ChaCha12 FillBytes(64 KiB)            1812.4 MB/s  GetUInt32:   14.0 ns/call (D24EE872)
+  ChaCha8 FillBytes(64 KiB)             2584.1 MB/s  GetUInt32:   14.7 ns/call (9E185705)
+  ISAAC FillBytes(64 KiB)               1193.5 MB/s  GetUInt32:   14.0 ns/call (964E8508)
+  ISAAC-64 FillBytes(64 KiB)            2287.7 MB/s  GetUInt32:   14.4 ns/call (C72114BF)
+  HMAC-DRBG-SHA256 FillBytes(64 KiB)     190.6 MB/s  GetUInt32:   33.1 ns/call (A0692E3A)
+  HMAC-DRBG-SHA512 FillBytes(64 KiB)      50.1 MB/s  GetUInt32:   91.4 ns/call (B74C1E0C)

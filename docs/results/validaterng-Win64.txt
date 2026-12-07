@@ -1,0 +1,72 @@
+Generator: Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.081859 PASS (S=348, s_obs=1.740000)
+  Frequency within a Block         p=0.123432 PASS (N=312, chi2=341.125000)
+  Runs                             p=0.538615 PASS (pi=0.504350, V_n=19937)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.406468 PASS (N=39, F_M=15, F_(M-1)=19, chi2=1.8004998)
+  Cumulative Sums (forward)        p=0.054908 PASS (z=441)
+  Approximate Entropy              p=0.442596 PASS (ApEn(2)=0.693100, chi2=3.738189)
+Generator: ChaCha20 seeded from Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.865010 PASS (S=-34, s_obs=0.170000)
+  Frequency within a Block         p=0.540354 PASS (N=312, chi2=308.812500)
+  Runs                             p=0.818204 PASS (pi=0.499575, V_n=19977)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.156381 PASS (N=39, F_M=8, F_(M-1)=22, chi2=3.7109194)
+  Cumulative Sums (forward)        p=0.390436 PASS (z=259)
+  Approximate Entropy              p=0.969225 PASS (ApEn(2)=0.693140, chi2=0.542584)
+Generator: ChaCha12 seeded from Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.250144 PASS (S=-230, s_obs=1.150000)
+  Frequency within a Block         p=0.702620 PASS (N=312, chi2=298.250000)
+  Runs                             p=0.577780 PASS (pi=0.497125, V_n=20055)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.286684 PASS (N=39, F_M=7, F_(M-1)=25, chi2=2.4987526)
+  Cumulative Sums (forward)        p=0.390436 PASS (z=259)
+  Approximate Entropy              p=0.113229 PASS (ApEn(2)=0.693054, chi2=7.465748)
+Generator: ChaCha8 seeded from Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.096914 PASS (S=332, s_obs=1.660000)
+  Frequency within a Block         p=0.502836 PASS (N=312, chi2=311.156250)
+  Runs                             p=0.333900 PASS (pi=0.504150, V_n=19902)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.038624 PASS (N=39, F_M=5, F_(M-1)=25, chi2=6.5077532)
+  Cumulative Sums (forward)        p=0.193828 PASS (z=332)
+  Approximate Entropy              p=0.448588 PASS (ApEn(2)=0.693101, chi2=3.696822)
+Generator: ISAAC seeded from Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.303010 PASS (S=-206, s_obs=1.030000)
+  Frequency within a Block         p=0.527350 PASS (N=312, chi2=309.625000)
+  Runs                             p=0.295869 PASS (pi=0.497425, V_n=20104)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.319488 PASS (N=39, F_M=15, F_(M-1)=21, chi2=2.2820740)
+  Cumulative Sums (forward)        p=0.570955 PASS (z=213)
+  Approximate Entropy              p=0.690445 PASS (ApEn(2)=0.693119, chi2=2.246941)
+Generator: ISAAC-64 seeded from Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.177016 PASS (S=270, s_obs=1.350000)
+  Frequency within a Block         p=0.827047 PASS (N=312, chi2=288.406250)
+  Runs                             p=0.849998 PASS (pi=0.503375, V_n=20018)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.987710 PASS (N=39, F_M=11, F_(M-1)=23, chi2=0.0247323)
+  Cumulative Sums (forward)        p=0.288556 PASS (z=292)
+  Approximate Entropy              p=0.222367 PASS (ApEn(2)=0.693076, chi2=5.704055)
+Generator: HMAC_DRBG (SHA-256) seeded from Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.509254 PASS (S=-132, s_obs=0.660000)
+  Frequency within a Block         p=0.998627 PASS (N=312, chi2=242.468750)
+  Runs                             p=0.149248 PASS (pi=0.498350, V_n=20144)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.066921 PASS (N=39, F_M=16, F_(M-1)=22, chi2=5.4084832)
+  Cumulative Sums (forward)        p=0.511427 PASS (z=227)
+  Approximate Entropy              p=0.495175 PASS (ApEn(2)=0.693105, chi2=3.387592)
+Generator: HMAC_DRBG (SHA-512) seeded from Windows BCryptGenRandom BCRYPT_USE_SYSTEM_PREFERRED_RNG
+ - Holon.ValidateRNG (NIST SP 800-22 subset) -
+  Frequency (Monobit)              p=0.342112 PASS (S=190, s_obs=0.950000)
+  Frequency within a Block         p=0.619407 PASS (N=312, chi2=303.812500)
+  Runs                             p=0.236200 PASS (pi=0.502375, V_n=20118)
+  Longest Run of Ones in a Block   SKIPPED (skipped: LongestRunOfOnes currently supports 128 <= BitCount < 6272 only (the M=8 regime))
+  Binary Matrix Rank               p=0.283462 PASS (N=39, F_M=11, F_(M-1)=26, chi2=2.5213543)
+  Cumulative Sums (forward)        p=0.376860 PASS (z=263)
+  Approximate Entropy              p=0.441016 PASS (ApEn(2)=0.693100, chi2=3.749160)

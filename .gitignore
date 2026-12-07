@@ -76,3 +76,7 @@ modules/
 AndroidManifest.template.xml
 *.deployproj
 *.res
+
+# Build output (Linux/macOS executables have no extension)
+/bin/
+/lib/

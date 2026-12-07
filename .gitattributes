@@ -4,6 +4,7 @@
 # Core files that needs lf ending
 *.gitattributes text eol=lf diff
 *.gitignore text eol=lf diff
+*.sha256 text eol=lf diff
 
 # Declare text files that will always have CRLF line endings on checkout
 *.txt text eol=crlf diff

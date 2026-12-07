@@ -1,0 +1,24 @@
+DelphiCSPRNG benchmark - Win64, compiler 37.0, release build, best of 7
+OS:       Windows 11 (Version 25H2, OS Build 26200.9974, 64-bit Edition)
+CPU:      AMD Ryzen 5 3600 6-Core Processor
+          AuthenticAMD, family 23 model 113 stepping 0, 6 logical processors
+Features: SSE2 SSSE3 SSE4.1 AVX AVX2 AES-NI SHA RDRAND RDSEED
+ChaCha:   active kernel SSE2
+
+Block kernels:
+  ISAAC block                           1472.2 MB/s  (236EE3B)
+  ISAAC-64 block                        3125.1 MB/s  (40753F6B1F0E8DBD)
+  ChaCha20 x16 blocks, Pascal            228.4 MB/s  (7)
+  ChaCha12 x16 blocks, Pascal            356.3 MB/s  (26)
+  ChaCha8 x16 blocks, Pascal             521.4 MB/s  (C6)
+  ChaCha20 x16 blocks, SSE2             1116.1 MB/s  (7)
+  ChaCha12 x16 blocks, SSE2             1686.7 MB/s  (26)
+  ChaCha8 x16 blocks, SSE2              2383.2 MB/s  (C6)
+
+Generators (entropy-seeded, through ICSPRNGProvider):
+  System FillBytes(64 KiB)              4596.9 MB/s  GetUInt32:   70.5 ns/call (13745AD2)
+  ChaCha20 FillBytes(64 KiB)            1176.9 MB/s  GetUInt32:   15.0 ns/call (28357DC3)
+  ChaCha12 FillBytes(64 KiB)            1856.3 MB/s  GetUInt32:   13.9 ns/call (966F21D0)
+  ChaCha8 FillBytes(64 KiB)             2587.9 MB/s  GetUInt32:   13.3 ns/call (177FA3CB)
+  ISAAC FillBytes(64 KiB)                909.2 MB/s  GetUInt32:   14.0 ns/call (F1A6044F)
+  ISAAC-64 FillBytes(64 KiB)            2231.6 MB/s  GetUInt32:   14.6 ns/call (34539107)

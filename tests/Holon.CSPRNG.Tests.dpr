@@ -22,7 +22,18 @@ uses
   Holon.CSPRNG.Provider.Windows in '..\src\Holon.CSPRNG.Provider.Windows.pas',
   Holon.CSPRNG.Provider.Posix in '..\src\Holon.CSPRNG.Provider.Posix.pas',
   Holon.CSPRNG.Provider.Linux in '..\src\Holon.CSPRNG.Provider.Linux.pas',
-  Holon.CSPRNG.Provider.Apple in '..\src\Holon.CSPRNG.Provider.Apple.pas';
+  Holon.CSPRNG.Provider.Apple in '..\src\Holon.CSPRNG.Provider.Apple.pas',
+  Holon.CSPRNG.Tests.Base in 'Holon.CSPRNG.Tests.Base.pas',
+  Holon.CSPRNG.Algorithms.Base in '..\src\Holon.CSPRNG.Algorithms.Base.pas',
+  Holon.CSPRNG.Algorithms.ChaCha in '..\src\Holon.CSPRNG.Algorithms.ChaCha.pas',
+  Holon.CSPRNG.Tests.Helpers in 'Holon.CSPRNG.Tests.Helpers.pas',
+  Holon.CSPRNG.Tests.ChaCha in 'Holon.CSPRNG.Tests.ChaCha.pas',
+  Holon.CSPRNG.Algorithms.ISAAC in '..\src\Holon.CSPRNG.Algorithms.ISAAC.pas',
+  Holon.CSPRNG.Algorithms.HMACDRBG in '..\src\Holon.CSPRNG.Algorithms.HMACDRBG.pas',
+  Holon.CSPRNG.Tests.ISAAC in 'Holon.CSPRNG.Tests.ISAAC.pas',
+  Holon.CSPRNG.Tests.HMACDRBG in 'Holon.CSPRNG.Tests.HMACDRBG.pas',
+  Holon.CSPRNG.Algorithms in '..\src\Holon.CSPRNG.Algorithms.pas',
+  Holon.CSPRNG.Tests.Seeded in 'Holon.CSPRNG.Tests.Seeded.pas';
 
 { keep comment here to protect the following conditional from being removed by the IDE when adding a unit }
 {$IFNDEF TESTINSIGHT}
@@ -48,11 +59,17 @@ begin
 
     //tell the runner how we will log things
     //Log to the console window if desired
+{$IF Declared(TDunitXConsoleMode)}
     if TDUnitX.Options.ConsoleMode <> TDunitXConsoleMode.Off then
     begin
       logger := TDUnitXConsoleLogger.Create(TDUnitX.Options.ConsoleMode = TDunitXConsoleMode.Quiet);
       runner.AddLogger(logger);
     end;
+{$ELSE}
+    // Older DUnitX (e.g. the copy bundled with Delphi 10.3) has no ConsoleMode option.
+    logger := TDUnitXConsoleLogger.Create(True);
+    runner.AddLogger(logger);
+{$IFEND}
     //Generate an NUnit compatible XML File
     nunitLogger := TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile);
     runner.AddLogger(nunitLogger);
