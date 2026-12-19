@@ -3,6 +3,8 @@ _A cross-platform Cryptographically-Secure Pseudo-Random Number Generator for De
 
 Modern operating systems have a combination of True Random Number Generators (TRNG) and Cryptographically-Secure Random Number Generators. While traditional PRNGs have the potential to be faster I wanted a to make secure true random numbers easy to use. This library makes use of the platform secure random provider for each platform, with a common provider interface. I've only tested it on Win32, Win64, Android64, and Linux64. It is modular so you can just use the operating systems you want.
 
+See [**prng-pascal**](https://github.com/jimmckeeth/prng-pascal) for _FASTER_ but less secure random options... 
+
 There are some basic tests and a sample app. Open to feedback, [issues](https://github.com/jimmckeeth/DelphiCSPRNG/issue) reports, and [pull requests](https://github.com/jimmckeeth/DelphiCSPRNG/fork). Especially if you want to test it on Apple hardware.
 
 **Disclaimer**: _Make sure you understand any code before using it for anything important._ Just because I am calling this "Cryptographically-Secure" doesn't necessarily mean it is secure or suitable for cryptography.
